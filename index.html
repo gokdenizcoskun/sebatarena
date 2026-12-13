@@ -160,7 +160,6 @@
   <div id="onboarding-gate" class="fixed inset-0 z-[90] hidden bg-slate-200/95 dark:bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto transition-colors">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl my-auto">
       <div class="flex justify-end mb-2">
-        <span class="mr-auto self-center text-[10px] text-slate-400">B5</span>
         <button id="onb-theme-btn" type="button" aria-label="Aydınlık / Karanlık Mod"
           class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-amber-500 transition shrink-0">
           <span id="onb-theme-icon" class="w-4 h-4 flex items-center justify-center"></span>
@@ -2182,11 +2181,28 @@
           }).join('');
         }
 
-        const onlineCount = LIVE_MODE ? state.warriors.length + 1 : state.warriors.filter(w => w.online).length + 134;
+        const onlineCount = LIVE_MODE ? (state.warriors.length + 1) + ' kayıtlı' : state.warriors.filter(w => w.online).length + 134;
         document.getElementById('live-online-count').textContent = onlineCount;
         const feedPreview = document.getElementById('live-feed-preview');
-        feedPreview.innerHTML = state.warriors.slice(0, 4).map(w => renderFeedItemHTML(w)).join('');
+        feedPreview.innerHTML = LIVE_MODE ? liveFeedHTML(4) : state.warriors.slice(0, 4).map(w => renderFeedItemHTML(w)).join('');
         bindProfileAndBoostEvents(document.getElementById('tab-savas'));
+      }
+
+      const feedEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function liveFeedHTML(limit) {
+        const ev = (state.feedEvents || []).slice(0, limit);
+        if (!ev.length) return '<p class="text-[11px] text-slate-500 dark:text-slate-400 text-center py-4">Henüz hareket yok. İlk mührü tamamlayan sen ol!</p>';
+        return ev.map(e => {
+          const u = getUserById(e.uid);
+          if (!u) return '';
+          const m = e.meta || {};
+          const mins = Math.max(0, Math.round((Date.now() - e.at) / 60000));
+          let txt = '';
+          if (e.kind === 'seal') txt = `${m.mins} dk ${feedEsc(m.domain)} mührünü tamamladı (+${m.xp} XP)`;
+          else if (e.kind === 'duel_win') txt = `${feedEsc(m.opp_name || 'rakibini')} ile 1v1 düelloyu kazandı (${m.win_xp}–${m.lose_xp} XP)`;
+          else if (e.kind === 'league') { const lg = LEAGUES.find(l => l.id === m.league); txt = `${lg ? feedEsc(lg.name) : 'yeni'} ligine yükseldi`; }
+          return renderFeedItemHTML(Object.assign({}, u, { lastAction: txt, minutesAgo: mins }));
+        }).join('');
       }
 
       function renderFeedItemHTML(w) {
@@ -4295,7 +4311,7 @@
         document.getElementById('open-full-feed-btn').addEventListener('click', () => {
           openModal('Canlı Savaş Odası Akışı (Tüm Savaşçılar)', `
             <div id="full-feed-modal-list" class="space-y-2 max-h-[68vh] overflow-y-auto pr-1">
-              ${state.warriors.slice(0, 35).map(w => renderFeedItemHTML(w)).join('')}
+              ${LIVE_MODE ? liveFeedHTML(40) : state.warriors.slice(0, 35).map(w => renderFeedItemHTML(w)).join('')}
             </div>
           `);
           bindProfileAndBoostEvents(document.getElementById('full-feed-modal-list'));
@@ -4904,9 +4920,10 @@
             c.from('duels').select('*').in('status', ['pending', 'active']).order('created_at', { ascending: false }).limit(1),
             c.from('room_members').select('room_id, rooms(id,name,code)').eq('user_id', uid),
             c.from('profiles').select(SB_PCOLS).neq('id', uid).order('xp', { ascending: false }).limit(300),
-            c.from('user_badges').select('badge_id').eq('user_id', uid)
+            c.from('user_badges').select('badge_id').eq('user_id', uid),
+            c.from('activity_feed').select('id,user_id,kind,meta,created_at').order('created_at', { ascending: false }).limit(40)
           ]);
-          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd] = res;
+          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd] = res;
           const crit = pr.error || wl.error || ud.error;
           if (crit) throw crit;
           const soft = res.find(r => r.error);
@@ -4918,6 +4935,7 @@
           (rd.data || []).forEach(r => extra.add(r.target_id));
           (mem.data || []).forEach(m => extra.add(m.user_id));
           if (duel) extra.add(duel.challenger_id === uid ? duel.opponent_id : duel.challenger_id);
+          (fd.data || []).forEach(f => extra.add(f.user_id));
           extra.delete(uid);
           const have = new Set((top.data || []).map(p => p.id));
           const need = [...extra].filter(id => !have.has(id));
@@ -4963,6 +4981,7 @@
             online: false, bio: x.bio, lastAction: x.xp.toLocaleString('tr-TR') + ' XP • ' + x.streak + ' gün seri',
             minutesAgo: null, earnedBadgeIds: [], books: []
           }));
+          state.feedEvents = (fd.data || []).map(f => ({ id: f.id, uid: f.user_id === uid ? 'me' : f.user_id, kind: f.kind, meta: f.meta || {}, at: Date.parse(f.created_at) }));
           state.radarIds = (rd.data || []).map(r => r.target_id);
           if (duel && !(duel.status === 'pending' && duel.challenger_id !== uid)) {
             const mine = duel.challenger_id === uid;
@@ -4976,7 +4995,7 @@
             id: r.rooms.id, name: r.rooms.name, code: r.rooms.code,
             members: (mem.data || []).filter(m => m.room_id === r.room_id).map(m => (m.user_id === uid ? 'me' : m.user_id))
           }));
-          SB.snap.profile = JSON.stringify({ username: p.username, display_name: p.display_name, bio: p.bio, selected_domain: p.selected_domain });
+          SB.snap.profile = JSON.stringify({ username: String(p.username || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), display_name: cleanTxt(p.display_name).slice(0, 26), bio: cleanTxt(p.bio).slice(0, 160), selected_domain: p.selected_domain });
           SB.snap.ud = JSON.stringify({ exams: state.exams, gano: state.ganoCourses });
           SB.snap.radar = state.radarIds.slice();
           SB.snap.books = {};
@@ -5016,7 +5035,7 @@
             let oldP = {}; try { oldP = JSON.parse(SB.snap.profile || '{}'); } catch (_) {}
             const diff = {}; Object.keys(prof).forEach(k => { if (prof[k] !== oldP[k]) diff[k] = prof[k]; });
             const r = await c.from('profiles').update(diff).eq('id', SB.uid).select('id');
-            if (r.error) { showToast('Profil kaydedilemedi: ' + sbMsg(r.error), 'error'); refresh = true; }
+            if (r.error) { showToast('Profil kaydedilemedi (' + Object.keys(diff).join(', ') + '): ' + sbMsg(r.error), 'error'); refresh = true; }
             else if (!r.data || !r.data.length) { showToast('Profil kaydedilemedi (izin yok).', 'error'); refresh = true; }
             else { SB.snap.profile = ps; changed = true; }
           }
