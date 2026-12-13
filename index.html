@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SEBAT ARENA — v33.0 Heatmap, Zone &amp; Soundscape Edition</title>
+  <title>Sebat Arena</title>
   <meta name="claude:search" content="Sebat Arena is a Turkish study-discipline game app. You run focus timers of two hours or more, earn XP and coins, climb 60-day leagues, duel rivals, track exam nets and keep a daily streak. Dark mobile-first design with gold accents, similar to Duolingo-style leagues and Forest focus apps." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -162,7 +162,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <div id="onb-logo-slot" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0"></div>
           <div class="min-w-0">
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-500">SEBAT ARENA v33.0</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-500">SEBAT ARENA</span>
             <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white truncate">Arenaya Kayıt Ol</h1>
           </div>
         </div>
@@ -174,7 +174,7 @@
       </div>
 
       <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-        Disiplin mührünü başlatmak için adını ve benzersiz kullanıcı adını belirle. Başlangıç bakiyen <strong class="text-amber-600 dark:text-amber-400 font-bold">30 Sebat Jetonu</strong> ve <strong>16 ücretsiz vektör avatar</strong> ile açılır.
+        Disiplin mührünü başlatmak için adını ve benzersiz kullanıcı adını belirle. Başlangıç bakiyen <strong class="text-amber-600 dark:text-amber-400 font-bold">30 Sebat Jetonu</strong> ve <strong>20 ücretsiz vektör avatar</strong> ile açılır.
       </p>
 
       <div class="space-y-3.5">
@@ -196,7 +196,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ücretsiz Başlangıç Vektör Avatarı Seç (16 Seçenek)</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ücretsiz Başlangıç Vektör Avatarı Seç (20 Seçenek)</label>
           <div id="onb-avatar-grid" class="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto pr-0.5"></div>
         </div>
 
@@ -244,9 +244,8 @@
         <div class="truncate">
           <div class="flex items-center gap-1.5">
             <span class="font-black text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">SEBAT ARENA</span>
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">v33</span>
           </div>
-          <p id="header-season-day" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">Sezon 4 • Gün 43/60</p>
+          <p id="header-season-day" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">Sezon 1</p>
         </div>
       </div>
 
@@ -511,7 +510,7 @@
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-500">60 GÜNLÜK SEZON MARATONU</span>
-              <h2 class="text-sm font-black text-slate-900 dark:text-white">Sezon 4: 01 Kasım 2026 – 30 Aralık 2026</h2>
+              <h2 class="text-sm font-black text-slate-900 dark:text-white"><span id="season-range-text">Sezon 1</span></h2>
             </div>
             <span id="league-season-badge" class="px-2.5 py-1 rounded-xl text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">Gün 43/60</span>
           </div>
@@ -738,8 +737,8 @@
         <!-- Avatar Collection Shop -->
         <div id="avatar-shop-section" class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
           <div>
-            <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">Vektör Avatar Koleksiyonu (29)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">16 ücretsiz başlangıç avatarı: hayvanlar, özgün karakterler ve bayraklar</p>
+            <h3 class="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">Vektör Avatar Koleksiyonu (41)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">20 ücretsiz başlangıç avatarı: sevimli dostlar, hayvanlar, özgün karakterler ve bayraklar</p>
           </div>
           <div id="avatar-category-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
           <div id="avatar-collection-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
@@ -894,20 +893,180 @@
       ];
 
       const BADGES_DEF = [
-        { id: 'b_first_seal', title: 'İlk Mühür', desc: 'İlk 2+ saatlik odak mührünü tamamladın.', vector: 'wax_seal', check: s => s.focusLogs.some(l => l.seconds >= 7200) },
-        { id: 'b_streak7', title: '7 Günlük Ateş', desc: '7 gün kesintisiz sebat zinciri kurdun.', vector: 'twin_flame', check: s => s.user.streak >= 7 },
-        { id: 'b_streak30', title: '30 Gün Çelik İrade', desc: '30 gün boyunca mazeretsiz devam ettin.', vector: 'steel_anvil', check: s => s.user.streak >= 30 },
-        { id: 'b_marathon5', title: '5 Saat Maratoncusu', desc: 'Tek oturumda veya günde 5+ saat odaklandın.', vector: 'sun_hourglass', check: s => s.focusLogs.some(l => l.seconds >= 18000) },
-        { id: 'b_gladiator', title: 'Arena Gladyatörü', desc: '1v1 Kan Arenası düellosuna katıldın veya kazandın.', vector: 'gladius_laurel', check: s => !!s.activeDuel || s.user.recordXP >= 3000 },
-        { id: 'b_exam_conq', title: 'Deneme Fatihi', desc: 'En az 5 deneme neti kaydedip analiz ettin.', vector: 'bullseye_arrow', check: s => s.exams.length >= 5 },
-        { id: 'b_bookworm', title: 'Kitap Kurdu', desc: 'En az 3 eseri Okundu olarak işaretledin.', vector: 'open_tome', check: s => s.user.books.filter(b => b.status === 'Okundu').length >= 3 },
-        { id: 'b_protocol', title: 'Protokol Ustası', desc: 'AI Defter Doğrulaması ile 1.5x plan onaylattın.', vector: 'blueprint_shield', check: s => s.user.aiVerifiedToday || s.user.recordXP >= 2500 }
+        { id: 'first_seal', title: 'İlk Mühür', desc: 'İlk 2+ saatlik odak mührünü tamamla.', vector: 'seal', tier: 'bronze', w: 10 },
+        { id: 'seal_10', title: 'On Mühür', desc: 'Toplam 10 mühür tamamla.', vector: 'num', n: 10, tier: 'bronze', w: 20 },
+        { id: 'seal_50', title: 'Elli Mühür', desc: 'Toplam 50 mühür tamamla.', vector: 'num', n: 50, tier: 'silver', w: 40 },
+        { id: 'seal_100', title: 'Yüz Mühür', desc: 'Toplam 100 mühür tamamla.', vector: 'num', n: 100, tier: 'gold', w: 70 },
+        { id: 'marathon5', title: '5 Saat Maratoncusu', desc: 'Tek bir mührü 5 saat veya daha uzun sürdür.', vector: 'hourglass', tier: 'silver', w: 30 },
+        { id: 'marathon8', title: '8 Saat Demir Beden', desc: 'Tek bir mührü 8 saat veya daha uzun sürdür.', vector: 'peak', tier: 'gold', w: 60 },
+        { id: 'hours_100', title: '100 Saat Kulübü', desc: 'Toplam 100 saat odaklan.', vector: 'clock', tier: 'silver', w: 45 },
+        { id: 'hours_500', title: '500 Saat Efsanesi', desc: 'Toplam 500 saat odaklan.', vector: 'clock', tier: 'legend', w: 85 },
+        { id: 'streak7', title: '7 Günlük Ateş', desc: '7 gün kesintisiz sebat zinciri kur.', vector: 'flame', tier: 'bronze', w: 15 },
+        { id: 'streak14', title: '14 Gün Alev Zinciri', desc: '14 gün kesintisiz sebat zinciri kur.', vector: 'flame', tier: 'silver', w: 25 },
+        { id: 'streak30', title: '30 Gün Çelik İrade', desc: '30 gün mazeretsiz devam et.', vector: 'anvil', tier: 'gold', w: 55 },
+        { id: 'streak60', title: '60 Gün Sarsılmaz', desc: '60 gün kesintisiz sebat zinciri kur.', vector: 'shieldflame', tier: 'diamond', w: 75 },
+        { id: 'streak100', title: '100 Gün Efsane Zincir', desc: '100 gün kesintisiz sebat zinciri kur.', vector: 'crown', tier: 'legend', w: 90 },
+        { id: 'league_celik', title: 'Çelik İrade Ligi', desc: 'Çelik İrade ligine yüksel.', vector: 'hex', tier: 'silver', w: 35 },
+        { id: 'league_demir', title: 'Demir İrade Ligi', desc: 'Demir İrade ligine yüksel.', vector: 'shield', tier: 'silver', w: 48 },
+        { id: 'league_elmas', title: 'Elmas Sebat Ligi', desc: 'Elmas Sebat ligine yüksel.', vector: 'gem', tier: 'diamond', w: 65 },
+        { id: 'league_titan', title: 'Efsanevi Titan Ligi', desc: 'Efsanevi Titan ligine yüksel.', vector: 'crown', tier: 'legend', w: 80 },
+        { id: 'xp_5000', title: '5.000 XP', desc: 'Sezonda en az 5.000 XP topla.', vector: 'bolt', tier: 'silver', w: 38 },
+        { id: 'xp_20000', title: '20.000 XP Efsanesi', desc: 'Sezonda en az 20.000 XP topla.', vector: 'bolt', tier: 'legend', w: 82 },
+        { id: 'duel_win', title: 'Arena Galibi', desc: 'Bir 1v1 arena düellosu kazan.', vector: 'swords', tier: 'silver', w: 32 },
+        { id: 'duel_win5', title: 'Arena Şampiyonu', desc: '5 arena düellosu kazan.', vector: 'swords', tier: 'gold', w: 62 },
+        { id: 'exam_5', title: 'Deneme Fatihi', desc: 'En az 5 deneme neti kaydet.', vector: 'bullseye', tier: 'silver', w: 28 },
+        { id: 'exam_20', title: 'Deneme Ustası', desc: 'En az 20 deneme neti kaydet.', vector: 'bullseye', tier: 'gold', w: 52 },
+        { id: 'books_3', title: 'Kitap Kurdu', desc: '3 kitabı Okundu olarak işaretle.', vector: 'tome', tier: 'silver', w: 26 },
+        { id: 'books_10', title: 'Kütüphane Efendisi', desc: '10 kitabı Okundu olarak işaretle.', vector: 'tome', tier: 'gold', w: 50 },
+        { id: 'avatar_10', title: 'Koleksiyoncu', desc: '10 farklı avatara sahip ol.', vector: 'star', tier: 'silver', w: 22 },
+        { id: 'pass', title: 'Sebat Pass Üyesi', desc: 'Sebat Pass aboneliğine sahip ol.', vector: 'ticket', tier: 'gold', w: 42 },
+        { id: 'founder', title: 'Kurucu Savaşçı', desc: 'Arenaya ilk 100 kayıtlı savaşçıdan biri olarak katıl.', vector: 'torch', tier: 'diamond', w: 68 },
+        { id: 'season_top3', title: 'Sezon Podyumu', desc: 'Sezon sonunda ligini ilk 3 içinde bitir.', vector: 'podium', tier: 'gold', w: 72 },
+        { id: 'season_celik_1', title: 'Çelik Ligi Şampiyonu', desc: 'Sezon sonunda Çelik İrade ligini 1. bitir.', vector: 'trophy', tier: 'silver', w: 78 },
+        { id: 'season_demir_1', title: 'Demir Ligi Şampiyonu', desc: 'Sezon sonunda Demir İrade ligini 1. bitir.', vector: 'trophy', tier: 'gold', w: 86 },
+        { id: 'season_elmas_1', title: 'Elmas Ligi Şampiyonu', desc: 'Sezon sonunda Elmas Sebat ligini 1. bitir.', vector: 'trophy', tier: 'diamond', w: 94 },
+        { id: 'season_titan_1', title: 'Titan Ligi 1.si', desc: 'Sezon sonunda Efsanevi Titan ligini 1. bitir.', vector: 'trophy', tier: 'legend', w: 100 }
       ];
+      const BADGE_BG = { bronze: '#B45309', silver: '#64748B', gold: '#D97706', diamond: '#0284C7', legend: '#7C3AED' };
+      const BADGE_TIER_NAME = { bronze: 'Bronz', silver: 'Gümüş', gold: 'Altın', diamond: 'Elmas', legend: 'Efsanevi' };
+
+      function badgeGlyph(b) {
+        switch (b.vector) {
+          case 'seal': return `<circle cx="24" cy="25" r="10" fill="#FCA5A5"/><circle cx="24" cy="25" r="6.5" fill="#EF4444" stroke="#FEF2F2" stroke-width="1.6"/><path d="M27 12L34 15L25 24" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+          case 'num': return `<circle cx="24" cy="24" r="12.5" fill="#FEF3C7"/><text x="24" y="${b.n >= 100 ? 28.5 : 29}" text-anchor="middle" font-size="${b.n >= 100 ? 11 : 14}" font-weight="900" fill="#92400E" font-family="Inter,Arial,sans-serif">${b.n}</text>`;
+          case 'flame': return `<path d="M20 11C20 11 27 17 27 24C27 28.4 23.8 32 20 32C16.2 32 13 28.4 13 24C13 19 17 14 20 11Z" fill="#FEF08A"/><path d="M29 16C29 16 35 21 35 27C35 30.8 32.3 34 29 34C25.7 34 23 30.8 23 27C23 22.8 26.5 18.5 29 16Z" fill="#FDBA74"/>`;
+          case 'anvil': return `<path d="M12 22H36L32 29H16L12 22Z" fill="#E2E8F0"/><rect x="18" y="29" width="12" height="5" fill="#94A3B8"/><rect x="14" y="34" width="20" height="3" rx="1.5" fill="#F8FAFC"/><rect x="22" y="11" width="4" height="9" fill="#F59E0B"/>`;
+          case 'hourglass': return `<polygon points="16,12 32,12 24,24" fill="#FEF3C7"/><polygon points="16,36 32,36 24,24" fill="#FDE047"/><line x1="15" y1="12" x2="33" y2="12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><line x1="15" y1="36" x2="33" y2="36" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>`;
+          case 'peak': return `<polygon points="10,37 20,19 26,28 31,21 38,37" fill="#E2E8F0"/><polygon points="20,19 23,24 17,24" fill="#FFFFFF"/><line x1="20" y1="19" x2="20" y2="11" stroke="#FDE047" stroke-width="2"/><polygon points="20,11 27,13 20,15" fill="#EF4444"/>`;
+          case 'clock': return `<circle cx="24" cy="25" r="12" fill="#E0F2FE"/><polyline points="24,17 24,25 30,28" stroke="#0369A1" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="9" width="6" height="3" rx="1.5" fill="#E2E8F0"/>`;
+          case 'shieldflame': return `<path d="M24 10L35 15V24C35 31 30 36 24 38C18 36 13 31 13 24V15Z" fill="#E0E7FF"/><path d="M24 17C24 17 29 21 29 26C29 29 26.8 31 24 31C21.2 31 19 29 19 26C19 23 22 21 24 17Z" fill="#F97316"/>`;
+          case 'crown': return `<path d="M12 33L14 18L21 25L24 14L27 25L34 18L36 33Z" fill="#FDE047"/><rect x="12" y="33" width="24" height="4" rx="1.5" fill="#F59E0B"/><circle cx="24" cy="14" r="2" fill="#FFFFFF"/>`;
+          case 'gem': return `<polygon points="24,10 36,21 24,38 12,21" fill="#BAE6FD"/><polygon points="24,10 30,21 24,38 18,21" fill="#FFFFFF"/>`;
+          case 'bolt': return `<polygon points="26,9 15,26 23,26 21,39 33,22 25,22" fill="#FDE047"/>`;
+          case 'swords': return `<line x1="14" y1="14" x2="34" y2="34" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round"/><line x1="34" y1="14" x2="14" y2="34" stroke="#E2E8F0" stroke-width="3.2" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#FACC15"/>`;
+          case 'bullseye': return `<circle cx="24" cy="24" r="11" fill="#E0F2FE"/><circle cx="24" cy="24" r="6.5" fill="#0284C7"/><circle cx="24" cy="24" r="2.5" fill="#FDE047"/><line x1="35" y1="13" x2="24" y2="24" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>`;
+          case 'tome': return `<path d="M12 15C16 14 21 15 24 18C27 15 32 14 36 15V33C32 32 27 33 24 36C21 33 16 32 12 33V15Z" fill="#ECFDF5"/><line x1="24" y1="18" x2="24" y2="36" stroke="#059669" stroke-width="2"/>`;
+          case 'star': return `<polygon points="24,10 27.5,19.5 37.5,20 29.5,26 32.5,35.5 24,30 15.5,35.5 18.5,26 10.5,20 20.5,19.5" fill="#FDE047"/>`;
+          case 'ticket': return `<path d="M11 17H37V21.5A3 3 0 0 0 37 27.5V32H11V27.5A3 3 0 0 0 11 21.5Z" fill="#FDE68A"/><polygon points="24,19 25.8,23 30,23.4 26.8,26.2 27.8,30.4 24,28.2 20.2,30.4 21.2,26.2 18,23.4 22.2,23" fill="#D97706"/>`;
+          case 'torch': return `<rect x="22" y="26" width="4" height="12" rx="1.5" fill="#FDE68A"/><path d="M17 26H31L29 30H19Z" fill="#FDE68A"/><path d="M24 10C24 10 30 16 30 21C30 24.5 27.5 26.5 24 26.5C20.5 26.5 18 24.5 18 21C18 17 22 14 24 10Z" fill="#FB923C"/>`;
+          case 'podium': return `<rect x="10" y="27" width="9" height="10" fill="#E2E8F0"/><rect x="19.5" y="21" width="9" height="16" fill="#FDE047"/><rect x="29" y="31" width="9" height="6" fill="#FDBA74"/><polygon points="24,9 25.4,12.6 29.2,12.9 26.3,15.4 27.2,19.1 24,17.1 20.8,19.1 21.7,15.4 18.8,12.9 22.6,12.6" fill="#FFFFFF"/>`;
+          case 'trophy': return `<path d="M17 12H31V21C31 24.9 27.9 28 24 28C20.1 28 17 24.9 17 21V12Z" fill="#FEF08A"/><path d="M17 15H13C13 19 15 21 17 21M31 15H35C35 19 33 21 31 21" stroke="#FDE047" stroke-width="2" fill="none"/><rect x="22" y="28" width="4" height="5" fill="#FDE047"/><rect x="18" y="33" width="12" height="3.5" rx="1.5" fill="#FFFFFF"/>`;
+          case 'hex': return `<polygon points="24,10 35,16.5 35,29.5 24,36 13,29.5 13,16.5" fill="#A7F3D0"/><circle cx="24" cy="23" r="4.5" fill="#059669"/>`;
+          case 'shield': return `<path d="M24 10L35 15V24C35 31 30 36 24 38C18 36 13 31 13 24V15L24 10Z" fill="#E0E7FF"/><polyline points="19,24 22.5,28 30,19" stroke="#10B981" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+          default: return `<circle cx="24" cy="24" r="10" fill="#FDE047"/>`;
+        }
+      }
+      function badgeArt(b, unlocked, size) {
+        return `<div style="opacity:${unlocked ? 1 : 0.4};filter:${unlocked ? 'none' : 'grayscale(100%)'}" class="inline-flex">${svgLongShadowBadge(BADGE_BG[b.tier] || '#64748B', badgeGlyph(b), size || 'w-10 h-10')}</div>`;
+      }
+      function getMyBadgeIds() { return state.myBadgeIds || []; }
+      function renderTopBadgesHTML(defs, emptyText) {
+        const top = defs.slice(0, 3);
+        if (!top.length) return `<p class="text-xs text-slate-500 py-1">${emptyText}</p>`;
+        return `<div class="grid grid-cols-3 gap-2">${top.map(b => `
+          <div class="p-2.5 rounded-2xl border bg-amber-500/10 border-amber-500/40 flex flex-col items-center text-center">
+            ${badgeArt(b, true, 'w-12 h-12')}
+            <span class="text-[10px] font-black mt-1.5 leading-tight text-slate-900 dark:text-white">${b.title}</span>
+          </div>`).join('')}</div>`;
+      }
+      function openBadgesModal(earnedIds, showLocked, title) {
+        const defs = BADGES_DEF.slice().sort((a, b) => b.w - a.w);
+        const list = showLocked ? defs : defs.filter(b => earnedIds.includes(b.id));
+        openModal(title, `
+          <div class="space-y-2 max-h-[68vh] overflow-y-auto pr-0.5">
+            <p class="text-[11px] text-slate-500">${earnedIds.length}/${BADGES_DEF.length} rozet kazanıldı</p>
+            ${list.length ? list.map(b => {
+              const got = earnedIds.includes(b.id);
+              return `<div class="flex items-center gap-3 p-2.5 rounded-2xl border ${got ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'}">
+                ${badgeArt(b, got, 'w-11 h-11')}
+                <div class="min-w-0">
+                  <p class="text-xs font-black ${got ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${b.title} <span class="text-[9px] font-extrabold text-amber-500">${BADGE_TIER_NAME[b.tier]}</span></p>
+                  <p class="text-[10px] text-slate-500 leading-snug">${b.desc}</p>
+                </div>
+              </div>`;
+            }).join('') : '<p class="text-xs text-slate-500">Henüz kazanılmış rozet yok.</p>'}
+          </div>`);
+      }
+      async function fillProfileExtras(u) {
+        let badgeIds = u.earnedBadgeIds || [], books = u.books || [];
+        if (u.id === 'me') { badgeIds = getMyBadgeIds(); books = state.user.books || []; }
+        else if (LIVE_MODE && SB.client) {
+          try {
+            const r = await Promise.all([
+              SB.client.from('user_badges').select('badge_id').eq('user_id', u.id),
+              SB.client.from('books').select('title,author,status,finished_on').eq('user_id', u.id).order('created_at', { ascending: false })
+            ]);
+            badgeIds = (r[0].data || []).map(x => x.badge_id);
+            books = (r[1].data || []).map(b => ({ title: b.title, author: b.author, status: b.status, date: b.finished_on ? isoToTRDate(b.finished_on) : '' }));
+          } catch (e) { /* boş göster */ }
+        }
+        const bb = document.getElementById('ub-badges-box'), kb = document.getElementById('ub-books-box');
+        if (!bb || !kb) return;
+        const defs = BADGES_DEF.filter(b => badgeIds.includes(b.id)).sort((a, b) => b.w - a.w);
+        bb.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5"><span class="w-5 h-5">${ICONS.trophy()}</span><span class="text-xs font-black uppercase tracking-wider">Sebat Rozetleri</span></div>
+            <span class="text-[10px] font-bold text-amber-500">${defs.length}/${BADGES_DEF.length} Kazanıldı</span>
+          </div>
+          ${renderTopBadgesHTML(defs, 'Henüz kazanılmış rozet bulunmuyor.')}
+          ${defs.length > 3 ? '<button type="button" id="ub-all-badges" class="w-full py-2 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs font-black">Tüm Rozetleri Gör</button>' : ''}`;
+        const ab = document.getElementById('ub-all-badges');
+        if (ab) ab.onclick = () => openBadgesModal(badgeIds, false, u.displayName + ' • Rozetler');
+        kb.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5"><span class="w-5 h-5">${ICONS.book()}</span><span class="text-xs font-black uppercase tracking-wider">Kitap Rafı</span></div>
+            <span class="text-[10px] font-bold text-slate-500">${books.length} Kitap</span>
+          </div>
+          ${books.length ? `<div class="space-y-1.5">${books.map(bk => {
+            const cls = bk.status === 'Okundu' ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' : 'bg-amber-500/15 text-amber-500 border-amber-500/30';
+            return `<div class="p-2 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0"><p class="font-bold truncate">${bk.title}</p><p class="text-[10px] text-slate-500 truncate">${bk.author || 'Yazar belirtilmedi'}</p></div>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-lg border ${cls} shrink-0">${bk.status}${bk.date ? ' (' + bk.date + ')' : ''}</span></div>`;
+          }).join('')}</div>` : '<p class="text-[11px] text-slate-500">Kitap rafında kayıtlı eser yok.</p>'}`;
+      }
+
+      /* --- SEZON TAKVİMİ (başlangıç tarihini buradan değiştir) --- */
+      const SEASON = { no: 1, start: '2027-01-01', days: 60 };
+      function seasonInfo() {
+        const s = Date.parse(SEASON.start), t = Date.parse(todayISO());
+        const d = Math.floor((t - s) / 86400000) + 1;
+        const fmt = ms => new Date(ms).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const range = `Sezon ${SEASON.no}: ${fmt(s)} – ${fmt(s + (SEASON.days - 1) * 86400000)}`;
+        if (d < 1) return { range, label: `Sezon ${SEASON.no} • ${1 - d} gün sonra başlıyor`, badge: `${1 - d} gün kaldı` };
+        if (d > SEASON.days) return { range, label: `Sezon ${SEASON.no} • Sona erdi`, badge: 'Sona erdi' };
+        return { range, label: `Sezon ${SEASON.no} • Gün ${d}/${SEASON.days}`, badge: `Gün ${d}/${SEASON.days}` };
+      }
+
+      /* --- SEVİMLİ AVATAR YARDIMCILARI --- */
+      function cuteEyes(y, dx, cx) {
+        y = y || 32; dx = dx || 6.5; cx = cx || 30;
+        return `<circle cx="${cx - dx}" cy="${y}" r="2.3" fill="#1F2937"/><circle cx="${cx + dx}" cy="${y}" r="2.3" fill="#1F2937"/><circle cx="${cx - dx + 0.8}" cy="${y - 0.8}" r="0.8" fill="#FFFFFF"/><circle cx="${cx + dx + 0.8}" cy="${y - 0.8}" r="0.8" fill="#FFFFFF"/>`;
+      }
+      function cuteBlush(y, dx, cx, color) {
+        y = y || 37; dx = dx || 11; cx = cx || 30; color = color || '#FDA4AF';
+        return `<ellipse cx="${cx - dx}" cy="${y}" rx="3" ry="2" fill="${color}" opacity="0.75"/><ellipse cx="${cx + dx}" cy="${y}" rx="3" ry="2" fill="${color}" opacity="0.75"/>`;
+      }
+      function cuteSmile(y) {
+        y = y || 38;
+        return `<path d="M27 ${y}Q30 ${y + 3} 33 ${y}" stroke="#9D174D" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+      }
 
       /* =========================================================================
          2. 52+ HIGH-AESTHETIC VECTOR AVATARS (16 FREE STARTER ROSTER)
       ========================================================================= */
       const AVATARS = [
+        { id: 'kitty', name: 'Pamuk Kedi', cat: 'Sevimliler', price: 0, bg: '#FBCFE8', shape: 'kitty' },
+        { id: 'bunny', name: 'Minik Tavşan', cat: 'Sevimliler', price: 0, bg: '#DDD6FE', shape: 'bunny' },
+        { id: 'bear', name: 'Pembe Ayıcık', cat: 'Sevimliler', price: 0, bg: '#FED7AA', shape: 'bear' },
+        { id: 'duckling', name: 'Sarı Civciv', cat: 'Sevimliler', price: 0, bg: '#BAE6FD', shape: 'duckling' },
+        { id: 'panda', name: 'Tatlı Panda', cat: 'Sevimliler', price: 90, bg: '#BBF7D0', shape: 'panda' },
+        { id: 'unicorn', name: 'Gökkuşağı Midilli', cat: 'Sevimliler', price: 140, bg: '#E9D5FF', shape: 'unicorn' },
+        { id: 'penguin', name: 'Minik Penguen', cat: 'Sevimliler', price: 90, bg: '#C7D2FE', shape: 'penguin' },
+        { id: 'axolotl', name: 'Aksolotl', cat: 'Sevimliler', price: 120, bg: '#FEF3C7', shape: 'axolotl' },
+        { id: 'hamster', name: 'Tombik Hamster', cat: 'Sevimliler', price: 90, bg: '#BFDBFE', shape: 'hamster' },
+        { id: 'strawberry', name: 'Çilek Kız', cat: 'Sevimliler', price: 110, bg: '#FECDD3', shape: 'strawberry' },
+        { id: 'cloudgirl', name: 'Bulut Prenses', cat: 'Sevimliler', price: 130, bg: '#C7D2FE', shape: 'cloudgirl' },
+        { id: 'bowgirl', name: 'Fiyonklu Kız', cat: 'Sevimliler', price: 100, bg: '#FDE68A', shape: 'bowgirl' },
         // Hayvanlar (Bold Emblem & 45° Geometric Vector Craft)
         { id: 'eagle', name: 'Karakartal', cat: 'Hayvanlar', price: 0, bg: '#0F172A', shape: 'eagle' },
         { id: 'wolf', name: 'Sebat Kurdu', cat: 'Hayvanlar', price: 0, bg: '#1E293B', shape: 'wolf' },
@@ -1272,6 +1431,42 @@
             break;
           case 'cyborg':
             art = `<circle cx="30" cy="30" r="16" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/><path d="M30 14A16 16 0 0 1 30 46Z" fill="#475569"/><circle cx="37" cy="27" r="4" fill="#EF4444"/><circle cx="37" cy="27" r="1.5" fill="#FEE2E2"/><circle cx="23" cy="27" r="2.2" fill="#0F172A"/><line x1="30" y1="38" x2="42" y2="38" stroke="#0F172A" stroke-width="2"/>`;
+            break;
+          case 'kitty':
+            art = `<polygon points="15,27 16,9 29,19" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2" stroke-linejoin="round"/><polygon points="45,27 44,9 31,19" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2" stroke-linejoin="round"/><polygon points="19,21 19.5,14 24.5,18" fill="#FBCFE8"/><polygon points="41,21 40.5,14 35.5,18" fill="#FBCFE8"/><ellipse cx="30" cy="33" rx="18" ry="15.5" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2"/>${cuteEyes(32)}${cuteBlush(37)}<polygon points="28,35 32,35 30,37.2" fill="#F472B6"/><path d="M30 37.2Q28.2 40 26 38.6M30 37.2Q31.8 40 34 38.6" stroke="#9D174D" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M10 31H17M10 36L17 35M50 31H43M50 36L43 35" stroke="#F9A8D4" stroke-width="1.4" stroke-linecap="round"/><polygon points="44,16 37,12 37,20" fill="#FB7185"/><polygon points="44,16 51,12 51,20" fill="#F43F5E"/><circle cx="44" cy="16" r="2" fill="#BE123C"/>`;
+            break;
+          case 'bunny':
+            art = `<ellipse cx="23" cy="15" rx="5" ry="12" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="2"/><ellipse cx="23" cy="16" rx="2.4" ry="8" fill="#FBCFE8"/><ellipse cx="37" cy="15" rx="5" ry="12" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="2"/><ellipse cx="37" cy="16" rx="2.4" ry="8" fill="#FBCFE8"/><ellipse cx="30" cy="36" rx="16" ry="14.5" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="2"/>${cuteEyes(35)}${cuteBlush(40, 10.5)}<ellipse cx="30" cy="39" rx="2" ry="1.4" fill="#F472B6"/><path d="M30 40.4V42.2M27.4 43Q30 45 32.6 43" stroke="#9D174D" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+            break;
+          case 'bear':
+            art = `<circle cx="17" cy="19" r="7" fill="#B45309"/><circle cx="43" cy="19" r="7" fill="#B45309"/><circle cx="17" cy="19" r="3.8" fill="#FDBA74"/><circle cx="43" cy="19" r="3.8" fill="#FDBA74"/><circle cx="30" cy="33" r="17.5" fill="#D97706"/><ellipse cx="30" cy="38" rx="8" ry="6.2" fill="#FEF3C7"/>${cuteEyes(31)}${cuteBlush(36, 12.5, 30, '#FB7185')}<ellipse cx="30" cy="36" rx="2.6" ry="1.9" fill="#451A03"/><path d="M30 38V40M27.2 41Q30 43.4 32.8 41" stroke="#451A03" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+            break;
+          case 'duckling':
+            art = `<path d="M27 15Q25 8 30 10M31 14Q32 6 37 9" stroke="#FDE047" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="30" cy="33" r="19" fill="#FDE047"/><ellipse cx="30" cy="37" rx="6.5" ry="4.5" fill="#FB923C"/><path d="M24 36.6H36" stroke="#EA580C" stroke-width="1.2"/>${cuteEyes(29, 8)}${cuteBlush(35, 13.5, 30, '#FDA4AF')}`;
+            break;
+          case 'panda':
+            art = `<circle cx="15" cy="18" r="7.5" fill="#1F2937"/><circle cx="45" cy="18" r="7.5" fill="#1F2937"/><circle cx="30" cy="33" r="18" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/><ellipse cx="22.5" cy="31" rx="5" ry="6.2" transform="rotate(20 22.5 31)" fill="#1F2937"/><ellipse cx="37.5" cy="31" rx="5" ry="6.2" transform="rotate(-20 37.5 31)" fill="#1F2937"/><circle cx="22.8" cy="30.6" r="2" fill="#FFFFFF"/><circle cx="37.2" cy="30.6" r="2" fill="#FFFFFF"/><circle cx="23.2" cy="30.2" r="0.9" fill="#1F2937"/><circle cx="36.8" cy="30.2" r="0.9" fill="#1F2937"/><ellipse cx="30" cy="38" rx="2.8" ry="2" fill="#1F2937"/>${cuteBlush(40, 14, 30, '#FDA4AF')}<path d="M27.5 41.2Q30 43.6 32.5 41.2" stroke="#1F2937" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+            break;
+          case 'unicorn':
+            art = `<path d="M15 22Q8 32 14 46" stroke="#F472B6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 18Q10 26 12 38" stroke="#A78BFA" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M22 14Q14 18 14 28" stroke="#60A5FA" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="30,3 26.5,17 33.5,17" fill="#FDE047" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/><polygon points="19,22 18,11 27,17" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="1.5" stroke-linejoin="round"/><polygon points="41,22 42,11 33,17" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="30" cy="35" rx="15.5" ry="14.5" fill="#FFFFFF" stroke="#E9D5FF" stroke-width="2"/>${cuteEyes(34)}${cuteBlush(39, 10.5, 30, '#F9A8D4')}<ellipse cx="26.5" cy="42" rx="1.1" ry="1.5" fill="#F9A8D4"/><ellipse cx="33.5" cy="42" rx="1.1" ry="1.5" fill="#F9A8D4"/>`;
+            break;
+          case 'penguin':
+            art = `<ellipse cx="30" cy="34" rx="18" ry="19" fill="#1E293B"/><ellipse cx="12" cy="41" rx="3.2" ry="8" transform="rotate(14 12 41)" fill="#1E293B"/><ellipse cx="48" cy="41" rx="3.2" ry="8" transform="rotate(-14 48 41)" fill="#1E293B"/><ellipse cx="30" cy="38" rx="12" ry="14" fill="#FFFFFF"/>${cuteEyes(30)}<polygon points="26.5,33.5 33.5,33.5 30,38" fill="#FB923C"/>${cuteBlush(35, 10.5, 30, '#FDA4AF')}`;
+            break;
+          case 'axolotl':
+            art = `<path d="M14 24L6 19M14 29L5 29M15 34L7 39M46 24L54 19M46 29L55 29M45 34L53 39" stroke="#F472B6" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="30" cy="32" rx="18" ry="15.5" fill="#FBCFE8" stroke="#F9A8D4" stroke-width="1.5"/>${cuteEyes(30, 8)}${cuteBlush(35.5, 13, 30, '#FB7185')}<path d="M26 36.5Q30 40.5 34 36.5" stroke="#9D174D" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+            break;
+          case 'hamster':
+            art = `<circle cx="19" cy="17" r="5.5" fill="#FDBA74"/><circle cx="41" cy="17" r="5.5" fill="#FDBA74"/><circle cx="19" cy="17" r="2.8" fill="#FBCFE8"/><circle cx="41" cy="17" r="2.8" fill="#FBCFE8"/><ellipse cx="30" cy="34" rx="20" ry="16.5" fill="#FDBA74"/><ellipse cx="30" cy="38" rx="12.5" ry="9.5" fill="#FFF7ED"/>${cuteEyes(31, 8)}${cuteBlush(37, 15, 30, '#FB7185')}<ellipse cx="30" cy="35.5" rx="2" ry="1.4" fill="#F472B6"/><rect x="28.3" y="37.4" width="1.7" height="3.2" rx="0.6" fill="#FFFFFF" stroke="#9A3412" stroke-width="0.7"/><rect x="30" y="37.4" width="1.7" height="3.2" rx="0.6" fill="#FFFFFF" stroke="#9A3412" stroke-width="0.7"/>`;
+            break;
+          case 'strawberry':
+            art = `<circle cx="12" cy="36" r="5.5" fill="#7C2D12"/><circle cx="48" cy="36" r="5.5" fill="#7C2D12"/><circle cx="30" cy="35" r="14" fill="#FED7AA"/><path d="M16 34C16 22 44 22 44 34C40 29 34 27 30 27C26 27 20 29 16 34Z" fill="#7C2D12"/><path d="M16 26C16 11 44 11 44 26Z" fill="#EF4444"/><circle cx="22" cy="21" r="1" fill="#FEF08A"/><circle cx="30" cy="17" r="1" fill="#FEF08A"/><circle cx="38" cy="21" r="1" fill="#FEF08A"/><circle cx="26" cy="23" r="1" fill="#FEF08A"/><circle cx="34" cy="23" r="1" fill="#FEF08A"/><polygon points="30,13 23,9 28,12 30,5 32,12 37,9" fill="#22C55E"/>${cuteEyes(36, 5.5)}${cuteBlush(40.5, 9)}${cuteSmile(42)}`;
+            break;
+          case 'cloudgirl':
+            art = `<circle cx="11" cy="22" r="6" fill="#FFFFFF"/><circle cx="17" cy="17" r="7" fill="#FFFFFF"/><circle cx="49" cy="22" r="6" fill="#FFFFFF"/><circle cx="43" cy="17" r="7" fill="#FFFFFF"/><path d="M14 37C12 18 48 18 46 37L46 47C42 41 40 31 30 29C20 31 18 41 14 47Z" fill="#A78BFA"/><circle cx="30" cy="36" r="12.5" fill="#FFE4E6"/><path d="M18 34C20 23 40 23 42 34C36 29 24 29 18 34Z" fill="#A78BFA"/><polygon points="43,23 44.4,26.2 47.8,26.5 45.2,28.7 46,32 43,30.3 40,32 40.8,28.7 38.2,26.5 41.6,26.2" fill="#FDE047"/>${cuteEyes(37, 5)}${cuteBlush(41, 8.5)}${cuteSmile(42.5)}`;
+            break;
+          case 'bowgirl':
+            art = `<path d="M13 38C11 17 49 17 47 38L47 48Q44 45 42 39L18 39Q16 45 13 48Z" fill="#292524"/><circle cx="30" cy="36" r="13" fill="#FFE4D6"/><path d="M17.5 33C19 21 41 21 42.5 33C38 28 22 28 17.5 33Z" fill="#292524"/><polygon points="37,18 46,13 46,23" fill="#F472B6"/><polygon points="37,18 28,13 28,23" fill="#EC4899"/><circle cx="37" cy="18" r="2.2" fill="#BE185D"/>${cuteEyes(37, 5.5)}${cuteBlush(41, 9)}${cuteSmile(42.5)}`;
             break;
           case 'flag_tr':
             art = `
@@ -1647,7 +1842,7 @@
       }
 
       function getAllUsersIncludingMe() {
-        const myEarned = BADGES_DEF.filter(b => b.check(state)).map(b => b.id);
+        const myEarned = state.myBadgeIds || [];
         const meObj = {
           id: 'me',
           username: state.user.username || 'ben',
@@ -1868,7 +2063,7 @@
       }
 
       function renderHeader() {
-        document.getElementById('header-season-day').textContent = `Sezon 4 • Gün ${state.seasonDay}/60`;
+        document.getElementById('header-season-day').textContent = seasonInfo().label;
         document.getElementById('header-streak-count').textContent = state.user.streak;
         document.getElementById('header-streak-icon').innerHTML = isStreakFlameLit() ? ICONS.flameActive() : ICONS.flameRisk();
         document.getElementById('header-coin-count').textContent = state.user.coins.toLocaleString('tr-TR');
@@ -2026,7 +2221,7 @@
           container.innerHTML = `
             <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
               <div>
-                <p class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">1v1 Kan Arenası Düellosu</p>
+                <p class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">1v1 Arena Düellosu</p>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Şu an aktif düellon yok. Bir rakibin profiline girip XP düellosu teklif et.</p>
               </div>
               <span class="text-[11px] font-black px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/30 shrink-0">HAZIR</span>
@@ -2077,7 +2272,7 @@
                   <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-300 opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-400"></span>
                 </span>
-                <span class="text-[11px] font-black uppercase tracking-widest text-rose-100">CANLI 1v1 KAN ARENASI</span>
+                <span class="text-[11px] font-black uppercase tracking-widest text-rose-100">CANLI 1v1 ARENA DÜELLOSU</span>
               </div>
               <span class="text-[11px] font-black px-2.5 py-0.5 rounded-lg bg-black/40 text-amber-300 border border-amber-400/30">
                 ${remH}sa ${remM}dk • Sadece rekabet
@@ -2234,9 +2429,13 @@
       function startFocusInterval() {
         if (timerInterval) clearInterval(timerInterval);
         timerInterval = setInterval(() => {
-          if (!state.focusTimer.running || state.focusTimer.paused) return;
+          if (!state.focusTimer.running) return;
+          const nowMs = Date.now();
+          const lastMs = state.focusTimer.lastTick || nowMs;
+          state.focusTimer.lastTick = nowMs;
+          if (state.focusTimer.paused) return;
           if (state.focusTimer.remainingSeconds > 0) {
-            state.focusTimer.remainingSeconds -= 1;
+            state.focusTimer.remainingSeconds = Math.max(0, state.focusTimer.remainingSeconds - Math.max(1, Math.round((nowMs - lastMs) / 1000)));
             saveState();
             const fStr = formatSeconds(state.focusTimer.remainingSeconds);
             const c1 = document.getElementById('active-timer-clock');
@@ -2271,7 +2470,9 @@
           viewLeagues.classList.remove('hidden');
         }
 
-        document.getElementById('league-season-badge').textContent = `Gün ${state.seasonDay}/60`;
+        document.getElementById('league-season-badge').textContent = seasonInfo().badge;
+        const srEl = document.getElementById('season-range-text');
+        if (srEl) srEl.textContent = seasonInfo().range;
         const tabsEl = document.getElementById('league-tabs');
         tabsEl.innerHTML = LEAGUES.map(lg => {
           const isCurrentUserLeague = state.user.league === lg.id;
@@ -2637,25 +2838,16 @@
           document.getElementById('edit-bio-input').value = state.user.bio || '';
         }
 
-        // Badges Grid: In Public View show ONLY earned badges; in Private View show earned + locked hints
+        // Rozetler: profilde en önemli 3 rozet, tamamı butonla açılan listede
         document.getElementById('badges-header-icon').innerHTML = ICONS.trophy();
-        const evaluatedBadges = BADGES_DEF.map(b => ({ ...b, unlocked: b.check(state) }));
-        const unlockedCount = evaluatedBadges.filter(b => b.unlocked).length;
-        document.getElementById('badges-count-pill').textContent = `${unlockedCount}/${BADGES_DEF.length} Kazanıldı`;
-
-        const visibleBadges = isPublic ? evaluatedBadges.filter(b => b.unlocked) : evaluatedBadges;
+        const earnedIds = getMyBadgeIds();
+        const earnedDefs = BADGES_DEF.filter(b => earnedIds.includes(b.id)).sort((a, b) => b.w - a.w);
+        document.getElementById('badges-count-pill').textContent = `${earnedDefs.length}/${BADGES_DEF.length} Kazanıldı`;
         const badgesGrid = document.getElementById('earned-badges-grid');
-        if (visibleBadges.length === 0) {
-          badgesGrid.innerHTML = `<p class="col-span-full text-xs text-slate-500 py-1">Henüz kazanılmış rozet yok.</p>`;
-        } else {
-          badgesGrid.innerHTML = visibleBadges.map(b => `
-            <div class="p-2.5 rounded-2xl border ${b.unlocked ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'} flex flex-col items-center text-center">
-              ${ICONS.badgeArt(b.vector, b.unlocked)}
-              <span class="text-[11px] font-black mt-1.5 leading-tight ${b.unlocked ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${b.title}</span>
-              <span class="text-[9px] text-slate-500 mt-0.5 line-clamp-2 leading-snug">${b.desc}</span>
-            </div>
-          `).join('');
-        }
+        badgesGrid.className = 'space-y-3';
+        badgesGrid.innerHTML = renderTopBadgesHTML(earnedDefs, isPublic ? 'Henüz kazanılmış rozet yok.' : 'Henüz rozet kazanmadın. Mühür vurdukça rozetler açılır.') +
+          `<button type="button" id="open-all-badges-btn" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-black transition">Tüm Rozetleri Gör (${earnedDefs.length}/${BADGES_DEF.length})</button>`;
+        document.getElementById('open-all-badges-btn').onclick = () => openBadgesModal(earnedIds, !isPublic, 'Sebat Rozetlerim');
 
         // Bookshelf
         document.getElementById('bookshelf-header-icon').innerHTML = ICONS.book();
@@ -2732,7 +2924,7 @@
         }
 
         // Avatar Shop
-        const cats = ['Tümü', 'Ücretsiz', 'Hayvanlar', 'Karakterler', 'Bayraklar'];
+        const cats = ['Tümü', 'Ücretsiz', 'Sevimliler', 'Hayvanlar', 'Karakterler', 'Bayraklar'];
         const catTabs = document.getElementById('avatar-category-tabs');
         catTabs.innerHTML = cats.map(c => `
           <button type="button" data-av-cat="${c}"
@@ -2888,55 +3080,8 @@
               <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${u.bio || 'Disiplinli çalışma yolcusu.'}</p>
             </div>
 
-            <!-- Read-Only Sebat Rozetleri -->
-            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-5 h-5">${ICONS.trophy()}</span>
-                  <span class="text-xs font-black uppercase tracking-wider">Sebat Rozetleri</span>
-                </div>
-                <span class="text-[10px] font-bold text-amber-500">${userBadges.length}/${BADGES_DEF.length} Kazanıldı</span>
-              </div>
-              ${userBadges.length > 0 ? `
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  ${userBadges.map(b => `
-                    <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col items-center text-center">
-                      ${ICONS.badgeArt(b.vector, true)}
-                      <span class="text-[10px] font-black mt-1 leading-tight">${b.title}</span>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : `<p class="text-[11px] text-slate-500">Henüz kazanılmış rozet bulunmuyor.</p>`}
-            </div>
-
-            <!-- Read-Only Kitap Rafım -->
-            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-5 h-5">${ICONS.book()}</span>
-                  <span class="text-xs font-black uppercase tracking-wider">Kitap Rafı</span>
-                </div>
-                <span class="text-[10px] font-bold text-slate-500">${(u.books || []).length} Kitap</span>
-              </div>
-              ${u.books && u.books.length > 0 ? `
-                <div class="space-y-1.5">
-                  ${u.books.map(bk => {
-                    const badgeCls = bk.status === 'Okundu'
-                      ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-500 border-amber-500/30';
-                    return `
-                      <div class="p-2 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                          <p class="font-bold truncate">${bk.title}</p>
-                          <p class="text-[10px] text-slate-500 truncate">${bk.author || 'Yazar belirtilmedi'}</p>
-                        </div>
-                        <span class="text-[10px] font-black px-2 py-0.5 rounded-lg border ${badgeCls} shrink-0">${bk.status}${bk.date ? ' (' + bk.date + ')' : ''}</span>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              ` : `<p class="text-[11px] text-slate-500">Kitap rafında kayıtlı eser yok.</p>`}
-            </div>
+            <div id="ub-badges-box" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-2"><p class="text-[11px] text-slate-500">Rozetler yükleniyor...</p></div>
+            <div id="ub-books-box" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-2"><p class="text-[11px] text-slate-500">Kitap rafı yükleniyor...</p></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               <button type="button" id="modal-toggle-radar-btn"
@@ -2951,6 +3096,8 @@
             </div>
           </div>
         `);
+
+        fillProfileExtras(u);
 
         document.getElementById('modal-toggle-radar-btn').onclick = () => {
           if (state.radarIds.includes(u.id)) {
@@ -2982,7 +3129,7 @@
             saveState();
             closeModal();
             renderAll();
-            triggerBrowserNotification('1v1 Kan Düellosu Teklifi', `@${u.username} adlı kullanıcıya düello bildirimi gönderildi!`);
+            triggerBrowserNotification('1v1 Arena Düellosu Teklifi', `@${u.username} adlı kullanıcıya düello bildirimi gönderildi!`);
           };
         }
       }
@@ -3584,7 +3731,7 @@
         const domRows = Object.keys(domSec).map(k => `<tr><td>${esc(k)}</td><td>${(domSec[k] / 3600).toFixed(1)} sa</td><td>%${totSec ? Math.round(domSec[k] / totSec * 100) : 0}</td></tr>`).join('');
         const weekExams = state.exams.filter(e => e.dateISO && isoSet.has(e.dateISO));
         const latestExams = ['TYT', 'AYT', 'TUS', 'DUS', 'EUS', 'KPSS'].map(c => { const l = state.exams.filter(e => e.category === c); return l[l.length - 1]; }).filter(Boolean);
-        const badges = BADGES_DEF.filter(b => b.check(state));
+        const badges = BADGES_DEF.filter(b => (state.myBadgeIds || []).includes(b.id));
         const books = state.user.books || [];
         const duel = state.activeDuel;
         const opp = duel ? getUserById(duel.opponentId) : null;
@@ -4571,6 +4718,13 @@
 
       async function sbBoot() {
         SB.client = window.supabase.createClient(SB_URL, SB_KEY);
+        { // eski yerel (demo) verileri temizle; gerçek veri sunucudan gelir
+          const keepTheme = state.theme, keepTimer = state.focusTimer;
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          state.theme = keepTheme; state.focusTimer = keepTimer || state.focusTimer;
+          state.focusLogs = []; state.exams = []; state.ganoCourses = []; state.user.books = [];
+          state.warriors = []; state.radarIds = []; state.activeDuel = null; state.privateRooms = [];
+        }
         sbLoader(true);
         try {
           const r = await SB.client.auth.getSession();
@@ -4602,9 +4756,14 @@
           box.className = 'space-y-3.5';
           box.innerHTML = `
             <div><label class="${lbl}">E-posta</label><input id="onb-email" type="email" autocomplete="email" placeholder="ornek@mail.com" class="${cls}" /></div>
-            <div><label class="${lbl}">Şifre (en az 8 karakter)</label><input id="onb-password" type="password" autocomplete="new-password" class="${cls}" /></div>
+            <div><label class="${lbl}">Şifre (en az 8 karakter)</label><div class="relative"><input id="onb-password" type="password" autocomplete="new-password" class="${cls} pr-12" /><button id="onb-eye-btn" type="button" aria-label="Şifreyi göster veya gizle" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-amber-500"></button></div></div>
             <button id="onb-mode-btn" type="button" class="w-full text-xs font-extrabold text-amber-600 dark:text-amber-400 hover:underline"></button>`;
           nameWrap.parentElement.insertBefore(box, nameWrap);
+          const eyeOn = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+          const eyeOff = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+          const pwEl = document.getElementById('onb-password'), eyeBtn = document.getElementById('onb-eye-btn');
+          eyeBtn.innerHTML = eyeOn;
+          eyeBtn.onclick = () => { const show = pwEl.type === 'password'; pwEl.type = show ? 'text' : 'password'; eyeBtn.innerHTML = show ? eyeOff : eyeOn; };
         }
         const apply = () => {
           const su = mode === 'signup';
@@ -4669,12 +4828,13 @@
         finally { btn.disabled = false; }
       }
 
-      const SB_PCOLS = 'id,username,display_name,avatar,league,xp,record_xp,streak,selected_domain,bio';
+      const SB_PCOLS = 'id,username,display_name,avatar,photo_url,league,xp,record_xp,streak,selected_domain,bio';
       async function sbHydrate(opts) {
         const c = SB.client, uid = SB.uid;
         if (!c || !uid || SB.hydrating) return;
         SB.hydrating = true;
         try {
+          if (!opts || !opts.quiet) { try { await c.rpc('refresh_my_badges'); } catch (_) {} }
           const res = await Promise.all([
             c.from('profiles').select('*').eq('id', uid).single(),
             c.from('wallets').select('*').eq('user_id', uid).single(),
@@ -4685,11 +4845,14 @@
             c.from('radar').select('target_id').eq('user_id', uid),
             c.from('duels').select('*').in('status', ['pending', 'active']).order('created_at', { ascending: false }).limit(1),
             c.from('room_members').select('room_id, rooms(id,name,code)').eq('user_id', uid),
-            c.from('profiles').select(SB_PCOLS).neq('id', uid).order('xp', { ascending: false }).limit(300)
+            c.from('profiles').select(SB_PCOLS).neq('id', uid).order('xp', { ascending: false }).limit(300),
+            c.from('user_badges').select('badge_id').eq('user_id', uid)
           ]);
-          const bad = res.find(r => r.error);
-          if (bad) throw bad.error;
-          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top] = res;
+          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd] = res;
+          const crit = pr.error || wl.error || ud.error;
+          if (crit) throw crit;
+          const soft = res.find(r => r.error);
+          if (soft && !(opts && opts.quiet)) showToast('Bazı veriler yüklenemedi: ' + sbMsg(soft.error), 'warn');
           const roomIds = (rm.data || []).map(r => r.room_id);
           const mem = roomIds.length ? await c.from('room_members').select('room_id,user_id').in('room_id', roomIds) : { data: [] };
           const duel = (dl.data || [])[0];
@@ -4712,13 +4875,21 @@
           }
           Object.assign(state.user, {
             id: 'me', username: p.username, displayName: p.display_name, bio: p.bio, avatar: p.avatar,
-            customPhotoUrl: null, ownedAvatars: (ow.data || []).map(o => o.avatar_id),
+            customPhotoUrl: p.photo_url || null, ownedAvatars: (ow.data || []).map(o => o.avatar_id),
             xp: p.xp, recordXP: p.record_xp, coins: w.coins, streak, shields: w.shields,
             shieldsPurchasedThisMonth: w.shields_bought_month === today.slice(0, 7) ? w.shields_bought : 0,
             league: p.league, sebatPass: w.sebat_pass
           });
           state.user.books = (bk.data || []).map(b => ({ id: b.id, title: b.title, author: b.author, status: b.status, date: b.finished_on ? isoToTRDate(b.finished_on) : '' }));
           state.selectedDomain = p.selected_domain;
+          const prevB = state.myBadgeIds;
+          state.myBadgeIds = (bd.data || []).map(x => x.badge_id);
+          if (Array.isArray(prevB)) {
+            state.myBadgeIds.filter(id => !prevB.includes(id)).forEach(id => {
+              const d = BADGES_DEF.find(b => b.id === id);
+              if (d) showToast('Yeni rozet kazandın: ' + d.title + '!', 'success');
+            });
+          }
           state.focusLogs = (lg.data || []).map(l => ({ id: l.id, date: l.day, domain: l.domain, goal: l.goal, seconds: l.seconds, xp: l.xp, coins: l.coins }));
           state.exams = Array.isArray(ud.data.exams) ? ud.data.exams : [];
           state.ganoCourses = Array.isArray(ud.data.gano) ? ud.data.gano : [];
@@ -4727,7 +4898,7 @@
           state.seasonDay = sbSeasonDay();
           if (!opts || !opts.quiet) state.viewedLeague = p.league;
           state.warriors = allP.map(x => ({
-            id: x.id, username: x.username, displayName: x.display_name, avatar: x.avatar, customPhotoUrl: null,
+            id: x.id, username: x.username, displayName: x.display_name, avatar: x.avatar, customPhotoUrl: x.photo_url || null,
             league: x.league, xp: x.xp, recordXP: x.record_xp, streak: x.streak, domain: x.selected_domain,
             online: false, bio: x.bio, lastAction: x.xp.toLocaleString('tr-TR') + ' XP • ' + x.streak + ' gün seri',
             minutesAgo: null, earnedBadgeIds: [], books: []
@@ -4752,11 +4923,13 @@
           state.user.books.forEach(b => { SB.snap.books[b.id] = JSON.stringify(bookRow(b)); });
           saveState();
         } catch (e) {
-          showToast(sbMsg(e), 'error');
+          if (opts && opts.quiet) showToast(sbMsg(e), 'error'); else sbFatal(e);
         } finally {
           SB.hydrating = false;
         }
-        if (document.getElementById('modal-overlay').classList.contains('hidden') || !(opts && opts.quiet)) renderAll();
+        const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+        const modalOpen = !document.getElementById('modal-overlay').classList.contains('hidden');
+        if (!(opts && opts.quiet) || (!modalOpen && !typing)) renderAll();
       }
 
       function sbQueuePush() {
@@ -4771,18 +4944,19 @@
         if (!c || !SB.uid || SB.hydrating) return;
         const u = state.user;
         let refresh = false;
+        let changed = false;
         try {
           const prof = { username: String(u.username || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), display_name: cleanTxt(u.displayName).slice(0, 26), bio: cleanTxt(u.bio).slice(0, 160), selected_domain: state.selectedDomain };
           const ps = JSON.stringify(prof);
           if (ps !== SB.snap.profile) {
             const r = await c.from('profiles').update(prof).eq('id', SB.uid);
-            if (r.error) { showToast(sbMsg(r.error), 'error'); refresh = true; } else SB.snap.profile = ps;
+            if (r.error) { showToast(sbMsg(r.error), 'error'); refresh = true; } else { SB.snap.profile = ps; changed = true; }
           }
           const udo = { exams: state.exams, gano: state.ganoCourses };
           const us = JSON.stringify(udo);
           if (us !== SB.snap.ud) {
             const r = await c.from('user_data').upsert({ user_id: SB.uid, exams: udo.exams, gano: udo.gano });
-            if (r.error) showToast(sbMsg(r.error), 'error'); else SB.snap.ud = us;
+            if (r.error) showToast(sbMsg(r.error), 'error'); else { SB.snap.ud = us; changed = true; }
           }
           const cur = new Set(state.radarIds), old = new Set(SB.snap.radar);
           const add = [...cur].filter(x => !old.has(x) && UUID_RE.test(x));
@@ -4796,18 +4970,19 @@
             if (!UUID_RE.test(b.id)) {
               const r = await c.from('books').insert({ user_id: SB.uid, ...row }).select('id').single();
               if (r.error) { showToast(sbMsg(r.error), 'error'); continue; }
-              b.id = r.data.id; bs[b.id] = js;
+              b.id = r.data.id; bs[b.id] = js; changed = true;
             } else if (bs[b.id] !== js) {
               const r = await c.from('books').update(row).eq('id', b.id);
-              if (!r.error) bs[b.id] = js;
+              if (!r.error) { bs[b.id] = js; changed = true; }
             }
           }
           const ids = new Set(local.map(b => b.id));
           for (const id of Object.keys(bs)) {
-            if (!ids.has(id)) { const r = await c.from('books').delete().eq('id', id); if (!r.error) delete bs[id]; }
+            if (!ids.has(id)) { const r = await c.from('books').delete().eq('id', id); if (!r.error) { delete bs[id]; changed = true; } }
           }
         } catch (e) { showToast(sbMsg(e), 'error'); }
         if (refresh) sbHydrate();
+        else if (changed) { try { await c.rpc('refresh_my_badges'); await sbRefreshBadges(); } catch (_) {} }
       }
 
       function sbStartLoops() {
@@ -4829,10 +5004,16 @@
           try { await sbHandleClick(t); } catch (err) { showToast(sbMsg(err), 'error'); }
         }, true);
         document.addEventListener('change', e => {
-          if (e.target && e.target.id === 'gallery-avatar-input') {
+          const id = e.target && e.target.id;
+          if (id === 'gallery-avatar-input') {
+            e.stopImmediatePropagation();
+            const f = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (f) sbUploadAvatar(f);
+          } else if (id === 'ai-plan-upload') {
             e.stopImmediatePropagation();
             e.target.value = '';
-            showToast('Galeriden fotoğraf yükleme şimdilik kapalı. Vektör avatarlarından seç.', 'info');
+            showToast('AI defter doğrulaması çok yakında açılacak.', 'info');
           }
         }, true);
       }
@@ -4845,7 +5026,9 @@
           const goalTxt = cleanTxt(document.getElementById('focus-goal-input').value.trim());
           const r = await c.rpc('start_focus', { p_domain: state.selectedDomain, p_goal: goalTxt, p_seconds: totalSec });
           if (r.error) throw r.error;
-          state.focusTimer = { running: true, paused: false, targetSeconds: totalSec, remainingSeconds: totalSec, goalText: goalTxt, domain: state.selectedDomain, proofReady: false };
+          state.focusTimer = { running: true, paused: false, targetSeconds: totalSec, remainingSeconds: totalSec, goalText: goalTxt, domain: state.selectedDomain, proofReady: false, lastTick: Date.now() };
+          const pl = document.getElementById('completion-photo-label'); if (pl) pl.textContent = 'Kamerayla Fotoğraf Çek';
+          const pin = document.getElementById('completion-photo-input'); if (pin) pin.value = '';
           saveState();
           renderOdakMuhru();
           startFocusInterval();
@@ -4908,6 +5091,60 @@
         }
       }
 
+      async function sbRefreshBadges() {
+        const r = await SB.client.from('user_badges').select('badge_id').eq('user_id', SB.uid);
+        if (r.error) return;
+        const prev = state.myBadgeIds || [];
+        state.myBadgeIds = r.data.map(x => x.badge_id);
+        state.myBadgeIds.filter(id => !prev.includes(id)).forEach(id => {
+          const d = BADGES_DEF.find(b => b.id === id);
+          if (d) showToast('Yeni rozet kazandın: ' + d.title + '!', 'success');
+        });
+        if (state.activeTab === 'profil') renderProfilim();
+      }
+
+      function sbFatal(e) {
+        const old = document.getElementById('sb-fatal');
+        if (old) old.remove();
+        const msg = sbMsg(e);
+        const perm = (e && e.code === '42501') || /permission denied/i.test(msg);
+        const el = document.createElement('div');
+        el.id = 'sb-fatal';
+        el.className = 'fixed inset-0 z-[97] bg-slate-950 text-white flex items-center justify-center p-6';
+        el.innerHTML = '<div class="max-w-sm w-full space-y-3 text-center"><p class="text-base font-black text-rose-400">Veriler yüklenemedi</p><p id="sb-fatal-msg" class="text-xs text-slate-300 break-words"></p><p id="sb-fatal-hint" class="text-[11px] text-amber-300"></p><button id="sb-fatal-retry" type="button" class="w-full py-3 rounded-2xl bg-amber-500 text-slate-950 text-xs font-black">Tekrar Dene</button><button id="sb-fatal-out" type="button" class="w-full py-2 text-xs font-bold text-slate-400">Çıkış Yap</button></div>';
+        document.body.appendChild(el);
+        document.getElementById('sb-fatal-msg').textContent = msg;
+        document.getElementById('sb-fatal-hint').textContent = perm ? 'Veritabanı izinleri eksik. Supabase SQL Editor\'da sebat_arena_patch_2.sql dosyasını çalıştır.' : '';
+        document.getElementById('sb-fatal-retry').onclick = async () => { el.remove(); await sbHydrate(); };
+        document.getElementById('sb-fatal-out').onclick = async () => {
+          try { await SB.client.auth.signOut(); } catch (_) {}
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          location.reload();
+        };
+      }
+
+      async function sbUploadAvatar(file) {
+        try {
+          if (!/^image\//.test(file.type)) { showToast('Lütfen bir görsel dosyası seç.', 'warn'); return; }
+          showToast('Fotoğraf yükleniyor...', 'info');
+          let bmp;
+          try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (_) { bmp = await createImageBitmap(file); }
+          const size = 256, cv = document.createElement('canvas');
+          cv.width = size; cv.height = size;
+          const side = Math.min(bmp.width, bmp.height);
+          cv.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+          const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+          const path = SB.uid + '/avatar.jpg';
+          const up = await SB.client.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+          if (up.error) throw up.error;
+          const url = SB_URL + '/storage/v1/object/public/avatars/' + path + '?v=' + Date.now();
+          const r = await SB.client.rpc('set_custom_photo', { p_url: url });
+          if (r.error) throw r.error;
+          await sbHydrate();
+          showToast('Profil fotoğrafın güncellendi!', 'success');
+        } catch (e) { showToast(sbMsg(e), 'error'); }
+      }
+
       function openAccountModal() {
         openModal('Hesap', `
           <div class="space-y-3">
@@ -4942,7 +5179,7 @@
         applyTheme();
         bindGlobalEvents();
         if (LIVE_MODE) { sbInstallGuards(); sbBoot(); } else { initOnboarding(); }
-        if (state.focusTimer.running && !state.focusTimer.paused) {
+        if (state.focusTimer.running) {
           startFocusInterval();
         }
         renderAll();
