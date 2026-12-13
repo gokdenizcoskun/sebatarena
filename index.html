@@ -4887,7 +4887,6 @@
         if (SB.pushTimer) { clearTimeout(SB.pushTimer); await sbPushLocal(); }
         if (SB.pushing) return;
         SB.hydrating = true;
-        const keep = { d: state.selectedDomain, n: state.user.displayName, b: state.user.bio };
         const dirty0 = SB.dirty || 0;
         try {
           if (!opts || !opts.quiet) { try { await c.rpc('refresh_my_badges'); } catch (_) {} }
@@ -4929,6 +4928,7 @@
             const gap = Math.round((Date.parse(today) - Date.parse(p.last_seal_date)) / 86400000);
             if (gap > 2 || (gap === 2 && w.shields <= 0)) streak = 0;
           }
+          const keep = { d: state.selectedDomain, n: state.user.displayName, b: state.user.bio };
           Object.assign(state.user, {
             id: 'me', username: p.username, displayName: p.display_name, bio: p.bio, avatar: p.avatar,
             customPhotoUrl: p.photo_url || null, ownedAvatars: (ow.data || []).map(o => o.avatar_id),
