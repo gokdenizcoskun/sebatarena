@@ -4446,14 +4446,14 @@
             if (r.ok) {
               state.focusTimer.proofReady = true; saveState();
               lbl.textContent = 'Kanıt Onaylandı ✓'; doneBtn.disabled = false;
-              showToast('Yapay zeka çalışmanı doğruladı! Mührü tamamlayabilirsin.', 'success');
+              showToast('Yapay zeka onayladı' + (r.seen ? ' (gördüğü: ' + r.seen + ')' : '') + '. Mührü tamamlayabilirsin.', 'success');
             } else if (r.unavailable) {
               state.focusTimer.proofReady = true; saveState();
               lbl.textContent = 'Fotoğraf alındı (AI kapalı)'; doneBtn.disabled = false;
-              showToast('Yapay zeka doğrulaması henüz aktif değil; fotoğraf doğrulanmadı.', 'warn');
+              showToast('Yapay zeka doğrulaması aktif değil; fotoğraf doğrulanmadı.' + (r.detail ? ' [' + r.detail + ']' : ''), 'warn');
             } else {
               lbl.textContent = 'Tekrar Fotoğraf Çek';
-              showToast('Reddedildi: ' + (r.reason || 'Fotoğrafta ders çalışma kanıtı görünmüyor.'), 'error');
+              showToast('Reddedildi: ' + (r.reason || 'Fotoğrafta ders çalışma kanıtı görünmüyor.') + (r.seen ? ' (gördüğü: ' + r.seen + ')' : ''), 'error');
             }
           });
         });
@@ -4877,8 +4877,8 @@
             return { unavailable: true };
           }
           const d = r.data || {};
-          if (d.not_configured) return { unavailable: true };
-          return { ok: !!d.valid, reason: d.reason };
+          if (d.not_configured) return { unavailable: true, detail: d.detail };
+          return { ok: !!d.valid, reason: d.reason, seen: d.seen };
         } catch (e) { return { unavailable: true }; }
       }
 
