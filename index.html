@@ -392,7 +392,7 @@
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition active:scale-95">
               <span>Plan Sayfası Yükle</span>
-              <input id="ai-plan-upload" type="file" accept="image/*" class="hidden" />
+              <input id="ai-plan-upload" type="file" accept="image/*" capture="environment" class="hidden" />
             </label>
             <span id="ai-plan-fingerprint" class="text-[11px] font-mono text-slate-500 dark:text-slate-400"></span>
           </div>
@@ -2204,7 +2204,7 @@
           const m = e.meta || {};
           const mins = Math.max(0, Math.round((Date.now() - e.at) / 60000));
           let txt = '';
-          if (e.kind === 'seal') txt = `${m.mins} dk ${feedEsc(m.domain)} mührünü tamamladı (+${m.xp} XP)`;
+          if (e.kind === 'seal') txt = `${m.mins} dk ${feedEsc(m.domain)} mührünü tamamladı (+${m.xp} XP${m.boosted ? ' • 1.5x' : ''})`;
           else if (e.kind === 'duel_win') txt = `${feedEsc(m.opp_name || 'rakibini')} ile 1v1 düelloyu kazandı (${m.win_xp}–${m.lose_xp} XP)`;
           else if (e.kind === 'league') { const lg = LEAGUES.find(l => l.id === m.league); txt = `${lg ? feedEsc(lg.name) : 'yeni'} ligine yükseldi`; }
           return renderFeedItemHTML(Object.assign({}, u, { lastAction: txt, minutesAgo: mins }));
@@ -4965,10 +4965,10 @@
         });
       }
 
-      async function sbVerifyProof(file) {
+      async function sbVerifyProof(file, kind) {
         try {
           const b64 = await sbResizeToB64(file);
-          const r = await SB.client.functions.invoke('bright-service', { body: { image: b64, goal: state.focusTimer.goalText || '' } });
+          const r = await SB.client.functions.invoke('bright-service', { body: { image: b64, kind: kind || 'proof', goal: state.focusTimer.goalText || '' } });
           if (r.error) {
             const st = r.error.context && r.error.context.status;
             if (st === 404 || /not found|Failed to send|FunctionsFetchError/i.test(String(r.error.message))) return { unavailable: true };
@@ -4977,7 +4977,7 @@
           }
           const d = r.data || {};
           if (d.not_configured) return { unavailable: true, detail: d.detail };
-          return { ok: !!d.valid, reason: d.reason, seen: d.seen };
+          return { ok: !!d.valid, reason: d.reason, seen: d.seen, already: !!d.already, items: d.items };
         } catch (e) { return { unavailable: true }; }
       }
 
@@ -5006,9 +5006,10 @@
             c.from('user_badges').select('badge_id').eq('user_id', uid),
             c.from('activity_feed').select('id,user_id,kind,meta,created_at').order('created_at', { ascending: false }).limit(40),
             c.from('nudges').select('id,from_id,created_at').eq('to_id', uid).order('created_at', { ascending: false }).limit(5),
-            c.rpc('my_room_stats')
+            c.rpc('my_room_stats'),
+            c.from('plan_checks').select('day').eq('user_id', uid).eq('day', todayISO())
           ]);
-          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs] = res;
+          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs, pc] = res;
           const crit = pr.error || wl.error || ud.error;
           if (crit) throw crit;
           const soft = res.find(r => r.error);
@@ -5078,6 +5079,8 @@
             if ((ng.data || []).length) localStorage.setItem(seenKey, String(Date.parse(ng.data[0].created_at)));
             else if (!seen) localStorage.setItem(seenKey, String(Date.now()));
           } catch (_) {}
+          state.user.aiVerifiedToday = !!(pc.data && pc.data.length);
+          state.user.aiFingerprint = state.user.aiVerifiedToday ? 'Sunucu onaylı • ' + todayISO() : '';
           state.roomStats = {};
           (rs.data || []).forEach(x => {
             (state.roomStats[x.room_id] = state.roomStats[x.room_id] || {})[x.user_id] = { today: Number(x.today_sec), week: Number(x.week_sec) };
@@ -5211,8 +5214,9 @@
             if (f) sbUploadAvatar(f);
           } else if (id === 'ai-plan-upload') {
             e.stopImmediatePropagation();
+            const f = e.target.files && e.target.files[0];
             e.target.value = '';
-            showToast('AI defter doğrulaması çok yakında açılacak.', 'info');
+            if (f) sbVerifyPlan(f);
           }
         }, true);
       }
@@ -5241,7 +5245,7 @@
           saveState();
           await sbHydrate();
           const d = r.data || {};
-          if (d.xp > 0) showToast('MÜHÜR TAMAMLANDI! +' + d.xp + ' XP' + (d.coins ? ' ve +' + d.coins + ' Sebat Jetonu' : '') + ' kazandın!', 'success');
+          if (d.xp > 0) showToast('MÜHÜR TAMAMLANDI! +' + d.xp + ' XP' + (d.boosted ? ' (1.5x)' : '') + (d.coins ? ' ve +' + d.coins + ' Sebat Jetonu' : '') + ' kazandın!', 'success');
           else showToast('2 saatin altındaki oturumlar 0 XP verir ve seriyi ilerletmez.', 'warn');
         } else if (t.id === 'cancel-focus-btn') {
           await c.rpc('cancel_focus');
@@ -5287,6 +5291,22 @@
           }
         } else {
           showToast('Bu özellik canlı sürümde çok yakında açılacak.', 'info');
+        }
+      }
+
+      async function sbVerifyPlan(file) {
+        showToast('Plan sayfan kontrol ediliyor…', 'info');
+        const r = await sbVerifyProof(file, 'plan');
+        if (r.ok) {
+          state.user.aiVerifiedToday = true;
+          state.user.aiFingerprint = 'Sunucu onaylı • ' + todayISO();
+          saveState();
+          renderOdakMuhru();
+          showToast(r.already ? 'Bugünün plan sayfası zaten onaylı. 1.5x XP aktif.' : 'Plan sayfan onaylandı! Bugün tamamlayacağın tüm mühürler 1.5x XP verir.', 'success');
+        } else if (r.unavailable) {
+          showToast('Doğrulama şu an yapılamıyor, biraz sonra tekrar dene.' + (r.detail ? ' [' + r.detail + ']' : ''), 'warn');
+        } else {
+          showToast('Reddedildi: ' + (r.reason || 'Plan sayfası doğrulanamadı.'), 'error');
         }
       }
 
