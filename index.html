@@ -155,6 +155,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgA%22%20x1%3D%2210%22%20y1%3D%226%22%20x2%3D%2254%22%20y2%3D%2258%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FDE68A%22/%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23F59E0B%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23EA580C%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22lgB%22%20x1%3D%2232%22%20y1%3D%2218%22%20x2%3D%2232%22%20y2%3D%2250%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231E293B%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230B1220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M32.00%2C2.00%20L36.26%2C5.13%20L41.27%2C3.47%20L44.35%2C7.76%20L49.63%2C7.73%20L51.23%2C12.77%20L56.27%2C14.37%20L56.24%2C19.65%20L60.53%2C22.73%20L58.87%2C27.74%20L62.00%2C32.00%20L58.87%2C36.26%20L60.53%2C41.27%20L56.24%2C44.35%20L56.27%2C49.63%20L51.23%2C51.23%20L49.63%2C56.27%20L44.35%2C56.24%20L41.27%2C60.53%20L36.26%2C58.87%20L32.00%2C62.00%20L27.74%2C58.87%20L22.73%2C60.53%20L19.65%2C56.24%20L14.37%2C56.27%20L12.77%2C51.23%20L7.73%2C49.63%20L7.76%2C44.35%20L3.47%2C41.27%20L5.13%2C36.26%20L2.00%2C32.00%20L5.13%2C27.74%20L3.47%2C22.73%20L7.76%2C19.65%20L7.73%2C14.37%20L12.77%2C12.77%20L14.37%2C7.73%20L19.65%2C7.76%20L22.73%2C3.47%20L27.74%2C5.13Z%22%20fill%3D%22url%28%23lgA%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222.5%22%20fill%3D%22none%22%20stroke%3D%22%230B1220%22%20stroke-opacity%3D%22.28%22%20stroke-width%3D%221.2%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220%22%20fill%3D%22%230B1220%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2220%22%20fill%3D%22none%22%20stroke%3D%22url%28%23lgA%29%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M32%2015C32%2015%2038.6%2021%2038.6%2026.2C38.6%2029.8%2035.8%2032.4%2032%2032.4C28.2%2032.4%2025.4%2029.8%2025.4%2026.2C25.4%2023.4%2027.4%2021.4%2028.8%2019.8C28.9%2021.6%2030%2022.7%2031%2022.7C30.6%2020%2031.3%2017.4%2032%2015Z%22%20fill%3D%22url%28%23lgA%29%22/%3E%3CclipPath%20id%3D%22lgC%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219.2%22/%3E%3C/clipPath%3E%3Cg%20clip-path%3D%22url%28%23lgC%29%22%3E%3Cpath%20d%3D%22M10%2054L25%2033L30.5%2040.5L37%2030.5L54%2054Z%22%20fill%3D%22url%28%23lgA%29%22/%3E%3Cpath%20d%3D%22M37%2030.5L54%2054H42L34%2041.5Z%22%20fill%3D%22%237C2D12%22%20fill-opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M25%2033L30.5%2040.5L22%2054H10Z%22%20fill%3D%22%237C2D12%22%20fill-opacity%3D%22.25%22/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-[#090D16] dark:text-slate-100 min-h-screen transition-colors duration-200 select-none">
+  <div id="sb-loader" class="fixed inset-0 z-[96] bg-slate-950 flex items-center justify-center text-amber-400 text-sm font-black tracking-widest">SEBAT ARENA YÜKLENİYOR...</div>
 
   <!-- ==================== 1. FIRST-LAUNCH ONBOARDING GATE ==================== -->
   <div id="onboarding-gate" class="fixed inset-0 z-[90] hidden bg-slate-200/95 dark:bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto transition-colors">
@@ -3734,12 +3735,17 @@
           const dl = state.focusLogs.filter(l => l.date === iso);
           days.push({ iso, name: dayNames[d.getDay()], n: dl.length, sec: dl.reduce((a, l) => a + l.seconds, 0), xp: dl.reduce((a, l) => a + l.xp, 0), coins: dl.reduce((a, l) => a + (l.coins || 0), 0) });
         }
+        let prevSec = 0;
+        for (let i = 13; i >= 7; i--) {
+          const d = new Date(base); d.setDate(base.getDate() - i);
+          const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          prevSec += state.focusLogs.filter(l => l.date === iso).reduce((a, l) => a + l.seconds, 0);
+        }
         const isoSet = new Set(days.map(d => d.iso));
         const logs = state.focusLogs.filter(l => isoSet.has(l.date)).sort((a, b) => (a.date < b.date ? -1 : 1));
         const totSec = days.reduce((a, d) => a + d.sec, 0);
         const totXP = days.reduce((a, d) => a + d.xp, 0);
-        const totCoins = days.reduce((a, d) => a + d.coins, 0);
-        const activeDays = days.filter(d => d.sec > 0).length;
+                const activeDays = days.filter(d => d.sec > 0).length;
         const best = days.reduce((m, d) => (d.sec > m.sec ? d : m), days[0]);
         const lg = LEAGUES.find(l => l.id === state.user.league) || LEAGUES[4];
         const lgUsers = getAllUsersIncludingMe().filter(u => u.league === lg.id).sort((a, b) => b.xp - a.xp);
@@ -3749,10 +3755,6 @@
         const domRows = Object.keys(domSec).map(k => `<tr><td>${esc(k)}</td><td>${(domSec[k] / 3600).toFixed(1)} sa</td><td>%${totSec ? Math.round(domSec[k] / totSec * 100) : 0}</td></tr>`).join('');
         const weekExams = state.exams.filter(e => e.dateISO && isoSet.has(e.dateISO));
         const latestExams = ['TYT', 'AYT', 'TUS', 'DUS', 'EUS', 'KPSS'].map(c => { const l = state.exams.filter(e => e.category === c); return l[l.length - 1]; }).filter(Boolean);
-        const badges = BADGES_DEF.filter(b => (state.myBadgeIds || []).includes(b.id));
-        const books = state.user.books || [];
-        const duel = state.activeDuel;
-        const opp = duel ? getUserById(duel.opponentId) : null;
         const th = 'style="border:1px solid #cbd5e1;padding:6px 8px;background:#f1f5f9;text-align:left;font-weight:800"';
         const css = '<style>.wr td{border:1px solid #cbd5e1;padding:6px 8px;color:#0f172a}.wr{width:100%;border-collapse:collapse;font-size:12px}.wr-sec{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:12px}.wr-h{font-size:13px;font-weight:900;margin:0 0 8px;color:#b45309}</style>';
         const kpi = (l, v) => `<div style="flex:1;min-width:120px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px"><div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase">${l}</div><div style="font-size:16px;font-weight:900">${v}</div></div>`;
@@ -3761,13 +3763,11 @@
           <div class="wr-sec" style="background:#fffbeb"><div style="font-size:11px;font-weight:800;color:#b45309;letter-spacing:.12em">SEBAT ARENA • HAFTALIK KARNE</div>
             <h1 style="font-size:22px;font-weight:900;margin:4px 0">${esc(state.user.displayName)} <span style="font-size:13px;color:#64748b">@${esc(state.user.username)}</span></h1>
             <div style="font-size:12px">${isoToTRDate(days[0].iso)} – ${isoToTRDate(days[6].iso)} • ${esc(lg.name)}${rank ? ' • Lig sırası #' + rank : ''} • Aktif cephe: ${esc(state.selectedDomain)}</div></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${kpi('Toplam Odak', (totSec / 3600).toFixed(1) + ' sa')}${kpi('Aktif Gün', activeDays + '/7')}${kpi('Haftalık XP', totXP.toLocaleString('tr-TR'))}${kpi('Kazanılan Jeton', totCoins)}${kpi('Güncel Seri', state.user.streak + ' gün')}${kpi('Toplam Sezon XP', state.user.xp.toLocaleString('tr-TR'))}${kpi('Jeton Bakiyesi', state.user.coins.toLocaleString('tr-TR'))}${kpi('En Verimli Gün', totSec ? best.name : '—')}</div>
-          <div class="wr-sec"><p class="wr-h">Günlük Döküm</p><table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Gün</th><th ${th}>Mühür</th><th ${th}>Süre</th><th ${th}>XP</th><th ${th}>Jeton</th></tr></thead><tbody>${days.map(d => `<tr><td>${isoToTRDate(d.iso)}</td><td>${d.name}</td><td>${d.n}</td><td>${(d.sec / 3600).toFixed(1)} sa</td><td>${d.xp}</td><td>${d.coins}</td></tr>`).join('')}</tbody></table></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${kpi('Toplam Odak', (totSec / 3600).toFixed(1) + ' sa')}${kpi('Geçen Haftaya Göre', prevSec ? ((totSec >= prevSec ? '+' : '−') + (Math.abs(totSec - prevSec) / 3600).toFixed(1) + ' sa') : '—')}${kpi('Aktif Gün', activeDays + '/7')}${kpi('Haftalık XP', totXP.toLocaleString('tr-TR'))}${kpi('Güncel Seri', state.user.streak + ' gün')}${kpi('En Verimli Gün', totSec ? best.name : '—')}</div>
+          <div class="wr-sec"><p class="wr-h">Günlük Döküm</p><table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Gün</th><th ${th}>Mühür</th><th ${th}>Süre</th><th ${th}>XP</th></tr></thead><tbody>${days.map(d => `<tr><td>${isoToTRDate(d.iso)}</td><td>${d.name}</td><td>${d.n}</td><td>${(d.sec / 3600).toFixed(1)} sa</td><td>${d.xp}</td></tr>`).join('')}</tbody></table></div>
           <div class="wr-sec"><p class="wr-h">Mühür Oturumları</p>${logs.length ? `<table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Cephe</th><th ${th}>Hedef</th><th ${th}>Süre</th><th ${th}>XP</th></tr></thead><tbody>${logs.map(l => `<tr><td>${isoToTRDate(l.date)}</td><td>${esc(l.domain)}</td><td>${esc(l.goal || 'Genel Odak Mührü')}</td><td>${formatHumanDuration(l.seconds)}</td><td>${l.xp}</td></tr>`).join('')}</tbody></table>` : empty('Bu hafta tamamlanmış mühür yok.')}</div>
           <div class="wr-sec"><p class="wr-h">Cephe Dağılımı</p>${domRows ? `<table class="wr"><thead><tr><th ${th}>Cephe</th><th ${th}>Süre</th><th ${th}>Oran</th></tr></thead><tbody>${domRows}</tbody></table>` : empty('Veri yok.')}</div>
           <div class="wr-sec"><p class="wr-h">Denemeler</p>${weekExams.length ? `<table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Deneme</th><th ${th}>D / Y</th><th ${th}>Net</th></tr></thead><tbody>${weekExams.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.name)} (${esc(e.category)})</td><td>${e.correct} / ${e.wrong}</td><td>${e.net.toFixed(2)}</td></tr>`).join('')}</tbody></table>` : empty('Bu hafta kayıtlı deneme yok.')}${latestExams.length ? `<p style="margin:8px 0 0;font-size:11px;color:#475569"><strong>Son netler:</strong> ${latestExams.map(e => esc(e.category) + ' ' + e.net.toFixed(2)).join(' • ')}</p>` : ''}</div>
-          <div class="wr-sec"><p class="wr-h">Arena Durumu</p><p style="margin:0;font-size:12px;line-height:1.7"><strong>Lig:</strong> ${esc(lg.name)} (#${rank || '-'}) • <strong>Rekor XP:</strong> ${state.user.recordXP.toLocaleString('tr-TR')} • <strong>Seri kalkanı:</strong> ${state.user.shields} • <strong>Sebat Pass:</strong> ${state.user.sebatPass ? 'Aktif' : 'Yok'} • <strong>AI defter doğrulaması:</strong> ${state.user.aiVerifiedToday ? 'Onaylı (1.5x)' : 'Bekliyor'}<br><strong>1v1 düello:</strong> ${duel && opp ? esc(opp.displayName) + ' ile ' + (duel.status === 'pending' ? 'teklif bekliyor' : duel.myDuelXP + ' - ' + duel.oppDuelXP + ' XP') : 'Aktif düello yok'}</p></div>
-          <div class="wr-sec"><p class="wr-h">Rozetler ve Kitap Rafı</p><p style="margin:0 0 6px;font-size:12px"><strong>Rozetler (${badges.length}/${BADGES_DEF.length}):</strong> ${badges.length ? badges.map(b => esc(b.title)).join(', ') : 'Henüz yok'}</p><p style="margin:0;font-size:12px"><strong>Kitaplar (${books.length}):</strong> ${books.length ? books.map(b => esc(b.title) + ' [' + esc(b.status) + ']').join(' • ') : 'Rafta kitap yok'}</p></div>
           <div style="font-size:10px;color:#64748b;text-align:center;padding-top:6px">Sebat Protokolü • Zinciri kırma, bugünü mühürle.</div></div>`;
       }
 
@@ -4858,9 +4858,10 @@
             if (r.error) throw r.error;
             SB.uid = r.data.user.id;
           }
+          sbLoader(true);
           document.getElementById('onboarding-gate').classList.add('hidden');
           unlockBackgroundScroll();
-          await sbHydrate();
+          try { await sbHydrate(); } finally { sbLoader(false); }
           sbStartLoops();
           showToast('Hoş geldin @' + state.user.username + '!', 'success');
         } catch (e) { showToast(sbMsg(e), 'error'); }
@@ -5267,7 +5268,7 @@
         }
         applyTheme();
         bindGlobalEvents();
-        if (LIVE_MODE) { sbInstallGuards(); sbBoot(); } else { initOnboarding(); }
+        if (LIVE_MODE) { sbInstallGuards(); sbBoot(); setTimeout(() => { const l = document.getElementById('sb-loader'); if (l) l.remove(); }, 25000); } else { const l = document.getElementById('sb-loader'); if (l) l.remove(); initOnboarding(); }
         if (state.focusTimer.running) {
           startFocusInterval();
         }
