@@ -4518,9 +4518,8 @@
               lbl.textContent = 'Kanıt Onaylandı ✓'; doneBtn.disabled = false;
               showToast('Yapay zeka onayladı' + (r.seen ? ' (gördüğü: ' + r.seen + ')' : '') + '. Mührü tamamlayabilirsin.', 'success');
             } else if (r.unavailable) {
-              state.focusTimer.proofReady = true; saveState();
-              lbl.textContent = 'Fotoğraf alındı (AI kapalı)'; doneBtn.disabled = false;
-              showToast('Yapay zeka doğrulaması aktif değil; fotoğraf doğrulanmadı.' + (r.detail ? ' [' + r.detail + ']' : ''), 'warn');
+              lbl.textContent = 'Tekrar Fotoğraf Çek';
+              showToast('Doğrulama şu an yapılamıyor, biraz sonra tekrar dene.' + (r.detail ? ' [' + r.detail + ']' : ''), 'warn');
             } else {
               lbl.textContent = 'Tekrar Fotoğraf Çek';
               showToast('Reddedildi: ' + (r.reason || 'Fotoğrafta ders çalışma kanıtı görünmüyor.') + (r.seen ? ' (gördüğü: ' + r.seen + ')' : ''), 'error');
