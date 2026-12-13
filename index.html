@@ -4972,7 +4972,7 @@
       async function sbHydrate(opts) {
         const c = SB.client, uid = SB.uid;
         if (!c || !uid || SB.hydrating) return;
-        if (SB.pushTimer) { clearTimeout(SB.pushTimer); await sbPushLocal(); }
+        if (SB.pushTimer) { clearTimeout(SB.pushTimer); SB.pushTimer = null; if (SB.snap.profile) await sbPushLocal(); }
         if (SB.pushing) return;
         SB.hydrating = true;
         const dirty0 = SB.dirty || 0;
@@ -5023,6 +5023,8 @@
             if (gap > 2 || (gap === 2 && w.shields <= 0)) streak = 0;
           }
           const keep = { d: state.selectedDomain, n: state.user.displayName, b: state.user.bio };
+          const localProf = JSON.stringify({ username: String(state.user.username || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), display_name: cleanTxt(state.user.displayName).slice(0, 26), bio: cleanTxt(state.user.bio).slice(0, 160), selected_domain: state.selectedDomain });
+          const hasLocalEdit = !!SB.snap.profile && localProf !== SB.snap.profile;
           Object.assign(state.user, {
             id: 'me', username: p.username, displayName: p.display_name, bio: p.bio, avatar: p.avatar,
             customPhotoUrl: p.photo_url || null, ownedAvatars: (ow.data || []).map(o => o.avatar_id),
@@ -5032,7 +5034,7 @@
           });
           state.user.books = (bk.data || []).map(b => ({ id: b.id, title: b.title, author: b.author, status: b.status, date: b.finished_on ? isoToTRDate(b.finished_on) : '' }));
           state.selectedDomain = p.selected_domain;
-          if (SB.pushTimer || (SB.dirty || 0) !== dirty0) { state.selectedDomain = keep.d; state.user.displayName = keep.n; state.user.bio = keep.b; }
+          if (hasLocalEdit) { state.selectedDomain = keep.d; state.user.displayName = keep.n; state.user.bio = keep.b; }
           const prevB = state.myBadgeIds;
           state.myBadgeIds = (bd.data || []).map(x => x.badge_id);
           if (Array.isArray(prevB)) {
@@ -5114,7 +5116,7 @@
       async function sbPushLocal() {
         SB.pushTimer = null;
         const c = SB.client;
-        if (!c || !SB.uid) return;
+        if (!c || !SB.uid || !SB.snap.profile) return;
         if (SB.hydrating || SB.pushing) { SB.pushTimer = setTimeout(sbPushLocal, 400); return; }
         SB.pushing = true;
         const u = state.user;
@@ -5127,7 +5129,7 @@
             let oldP = {}; try { oldP = JSON.parse(SB.snap.profile || '{}'); } catch (_) {}
             const diff = {}; Object.keys(prof).forEach(k => { if (prof[k] !== oldP[k]) diff[k] = prof[k]; });
             const r = await c.from('profiles').update(diff).eq('id', SB.uid).select('id');
-            if (r.error) { showToast('Profil kaydedilemedi (' + Object.keys(diff).join(', ') + '): ' + sbMsg(r.error), 'error'); refresh = true; }
+            if (r.error) { if (!SB.lastPushErr || Date.now() - SB.lastPushErr > 15000) { showToast('Profil kaydedilemedi (' + Object.keys(diff).join(', ') + '): ' + sbMsg(r.error), 'error'); refresh = true; } SB.lastPushErr = Date.now(); }
             else if (!r.data || !r.data.length) { showToast('Profil kaydedilemedi (izin yok).', 'error'); refresh = true; }
             else { SB.snap.profile = ps; changed = true; }
           }
