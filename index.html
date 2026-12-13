@@ -473,7 +473,7 @@
 
             <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
               <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Anlık Kamera Kanıtı ile Mührü Tamamla</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Galeri seçimi kapalıdır. O an masanın/çalışmanın fotoğrafını kamerayla çekerek mührü onayla.</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Galeri seçimi kapalıdır. Ders kitabını/çalışma masanı kamerayla çek; yapay zeka gerçekten ders çalıştığını kontrol eder.</p>
               <div class="flex items-center gap-2">
                 <label class="flex-1 cursor-pointer text-center py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
                   <span id="completion-photo-label">Kamerayla Fotoğraf Çek</span>
@@ -4430,11 +4430,32 @@
 
         document.getElementById('completion-photo-input').addEventListener('change', e => {
           if (!e.target.files || !e.target.files[0]) return;
-          state.focusTimer.proofReady = true;
-          saveState();
-          document.getElementById('completion-photo-label').textContent = 'Kamera Kanıtı Hazır';
-          document.getElementById('complete-focus-btn').disabled = false;
-          showToast('Anlık kamera kanıtı doğrulandı! Mührü tamamlayabilirsin.', 'success');
+          const file = e.target.files[0];
+          e.target.value = '';
+          const lbl = document.getElementById('completion-photo-label');
+          const doneBtn = document.getElementById('complete-focus-btn');
+          if (!LIVE_MODE) {
+            state.focusTimer.proofReady = true; saveState();
+            lbl.textContent = 'Kamera Kanıtı Hazır'; doneBtn.disabled = false;
+            showToast('Demo modu: fotoğraf alındı.', 'info');
+            return;
+          }
+          state.focusTimer.proofReady = false; doneBtn.disabled = true;
+          lbl.textContent = 'Yapay zeka kontrol ediyor…';
+          sbVerifyProof(file).then(r => {
+            if (r.ok) {
+              state.focusTimer.proofReady = true; saveState();
+              lbl.textContent = 'Kanıt Onaylandı ✓'; doneBtn.disabled = false;
+              showToast('Yapay zeka çalışmanı doğruladı! Mührü tamamlayabilirsin.', 'success');
+            } else if (r.unavailable) {
+              state.focusTimer.proofReady = true; saveState();
+              lbl.textContent = 'Fotoğraf alındı (AI kapalı)'; doneBtn.disabled = false;
+              showToast('Yapay zeka doğrulaması henüz aktif değil; fotoğraf doğrulanmadı.', 'warn');
+            } else {
+              lbl.textContent = 'Tekrar Fotoğraf Çek';
+              showToast('Reddedildi: ' + (r.reason || 'Fotoğrafta ders çalışma kanıtı görünmüyor.'), 'error');
+            }
+          });
         });
 
         document.getElementById('complete-focus-btn').addEventListener('click', () => {
@@ -4829,10 +4850,46 @@
       }
 
       const SB_PCOLS = 'id,username,display_name,avatar,photo_url,league,xp,record_xp,streak,selected_domain,bio';
+      function sbResizeToB64(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image(), url = URL.createObjectURL(file);
+          img.onload = () => {
+            const k = Math.min(1, 1024 / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            resolve(cv.toDataURL('image/jpeg', 0.8).split(',')[1]);
+          };
+          img.onerror = () => reject(new Error('img'));
+          img.src = url;
+        });
+      }
+
+      async function sbVerifyProof(file) {
+        try {
+          const b64 = await sbResizeToB64(file);
+          const r = await SB.client.functions.invoke('bright-service', { body: { image: b64, goal: state.focusTimer.goalText || '' } });
+          if (r.error) {
+            const st = r.error.context && r.error.context.status;
+            if (st === 404 || /not found|Failed to send|FunctionsFetchError/i.test(String(r.error.message))) return { unavailable: true };
+            if (st === 429) return { ok: false, reason: 'Günlük doğrulama sınırına ulaştın.' };
+            return { unavailable: true };
+          }
+          const d = r.data || {};
+          if (d.not_configured) return { unavailable: true };
+          return { ok: !!d.valid, reason: d.reason };
+        } catch (e) { return { unavailable: true }; }
+      }
+
       async function sbHydrate(opts) {
         const c = SB.client, uid = SB.uid;
         if (!c || !uid || SB.hydrating) return;
+        if (SB.pushTimer) { clearTimeout(SB.pushTimer); await sbPushLocal(); }
+        if (SB.pushing) return;
         SB.hydrating = true;
+        const keep = { d: state.selectedDomain, n: state.user.displayName, b: state.user.bio };
+        const dirty0 = SB.dirty || 0;
         try {
           if (!opts || !opts.quiet) { try { await c.rpc('refresh_my_badges'); } catch (_) {} }
           const res = await Promise.all([
@@ -4882,6 +4939,7 @@
           });
           state.user.books = (bk.data || []).map(b => ({ id: b.id, title: b.title, author: b.author, status: b.status, date: b.finished_on ? isoToTRDate(b.finished_on) : '' }));
           state.selectedDomain = p.selected_domain;
+          if (SB.pushTimer || (SB.dirty || 0) !== dirty0) { state.selectedDomain = keep.d; state.user.displayName = keep.n; state.user.bio = keep.b; }
           const prevB = state.myBadgeIds;
           state.myBadgeIds = (bd.data || []).map(x => x.badge_id);
           if (Array.isArray(prevB)) {
@@ -4933,7 +4991,9 @@
       }
 
       function sbQueuePush() {
-        if (!LIVE_MODE || !SB.uid || SB.hydrating) return;
+        if (!LIVE_MODE || !SB.uid) return;
+        SB.dirty = (SB.dirty || 0) + 1;
+        if (SB.hydrating) { SB.pushTimer = setTimeout(sbQueuePush, 400); return; }
         clearTimeout(SB.pushTimer);
         SB.pushTimer = setTimeout(sbPushLocal, 800);
       }
@@ -4941,7 +5001,9 @@
       async function sbPushLocal() {
         SB.pushTimer = null;
         const c = SB.client;
-        if (!c || !SB.uid || SB.hydrating) return;
+        if (!c || !SB.uid) return;
+        if (SB.hydrating || SB.pushing) { SB.pushTimer = setTimeout(sbPushLocal, 400); return; }
+        SB.pushing = true;
         const u = state.user;
         let refresh = false;
         let changed = false;
@@ -4981,6 +5043,7 @@
             if (!ids.has(id)) { const r = await c.from('books').delete().eq('id', id); if (!r.error) { delete bs[id]; changed = true; } }
           }
         } catch (e) { showToast(sbMsg(e), 'error'); }
+        SB.pushing = false;
         if (refresh) sbHydrate();
         else if (changed) { try { await c.rpc('refresh_my_badges'); await sbRefreshBadges(); } catch (_) {} }
       }
