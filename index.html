@@ -158,19 +158,19 @@
   <!-- ==================== 1. FIRST-LAUNCH ONBOARDING GATE ==================== -->
   <div id="onboarding-gate" class="fixed inset-0 z-[90] hidden bg-slate-200/95 dark:bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto transition-colors">
     <div class="w-full max-w-md bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl my-auto">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="onb-logo-slot" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0"></div>
-          <div class="min-w-0">
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-500">SEBAT ARENA</span>
-            <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">Arenaya Hoş Geldin</h1>
-          </div>
-        </div>
+      <div class="flex justify-end mb-2">
         <button id="onb-theme-btn" type="button" aria-label="Aydınlık / Karanlık Mod"
-          class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-amber-500 transition shrink-0">
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-amber-500 transition shrink-0">
           <span id="onb-theme-icon" class="w-4 h-4 flex items-center justify-center"></span>
           <span id="onb-theme-label">Karanlık</span>
         </button>
+      </div>
+      <div class="flex items-center gap-3 mb-4">
+        <div id="onb-logo-slot" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0"></div>
+        <div class="min-w-0">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-500">SEBAT ARENA</span>
+          <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white">Arenaya Hoş Geldin</h1>
+        </div>
       </div>
 
       <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
