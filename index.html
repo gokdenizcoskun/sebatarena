@@ -1774,6 +1774,11 @@
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
       }
 
+      function fmtHM(sec) {
+        const m = Math.floor(Math.max(0, sec) / 60), h = Math.floor(m / 60);
+        return h ? h + ' sa ' + (m % 60) + ' dk' : m + ' dk';
+      }
+
       function formatHumanDuration(sec) {
         const s = Math.max(0, Math.floor(sec));
         const h = Math.floor(s / 3600);
@@ -2635,7 +2640,10 @@
         }
 
         roomsEl.innerHTML = state.privateRooms.map(room => {
+          const stats = (LIVE_MODE && state.roomStats && state.roomStats[room.id]) || null;
+          const statOf = m => (stats && stats[m.id === 'me' ? SB.uid : m.id]) || { today: 0, week: 0 };
           const members = room.members.map(id => getUserById(id)).filter(Boolean);
+          if (stats) members.sort((a, b) => statOf(b).week - statOf(a).week || statOf(b).today - statOf(a).today);
           return `
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3">
               <div class="flex items-start justify-between gap-2">
@@ -2656,15 +2664,20 @@
               </div>
 
               <div class="space-y-2">
-                ${members.map(mem => {
+                ${members.map((mem, idx) => {
                   const isMe = mem.id === 'me';
+                  const st = statOf(mem);
+                  const rankTag = stats ? `<span class="w-5 text-center text-[11px] font-black ${idx === 0 && st.week > 0 ? 'text-amber-500' : 'text-slate-400'} shrink-0">${idx + 1}</span>` : '';
+                  const hoursLine = stats ? `<p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 truncate">Bu hafta ${fmtHM(st.week)} • Bugün ${fmtHM(st.today)}</p>` : '';
                   return `
                     <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800">
                       <div ${isMe ? '' : `data-open-profile="${mem.id}"`} class="${isMe ? '' : 'cursor-pointer'} flex items-center gap-2 min-w-0">
+                        ${rankTag}
                         <div class="w-8 h-8 rounded-lg overflow-hidden shrink-0">${renderAvatarSVG(mem.avatar, mem.customPhotoUrl)}</div>
                         <div class="min-w-0">
                           <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${mem.displayName} ${isMe ? '(Sen)' : ''}</p>
                           <p class="text-[10px] font-semibold text-slate-500 truncate">@${mem.username} • ${mem.xp.toLocaleString('tr-TR')} XP</p>
+                          ${hoursLine}
                         </div>
                       </div>
                       ${isMe ? `<span class="text-[10px] font-bold text-emerald-500">Aktif</span>` : `
@@ -4992,9 +5005,10 @@
             c.from('profiles').select(SB_PCOLS).neq('id', uid).order('xp', { ascending: false }).limit(300),
             c.from('user_badges').select('badge_id').eq('user_id', uid),
             c.from('activity_feed').select('id,user_id,kind,meta,created_at').order('created_at', { ascending: false }).limit(40),
-            c.from('nudges').select('id,from_id,created_at').eq('to_id', uid).order('created_at', { ascending: false }).limit(5)
+            c.from('nudges').select('id,from_id,created_at').eq('to_id', uid).order('created_at', { ascending: false }).limit(5),
+            c.rpc('my_room_stats')
           ]);
-          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng] = res;
+          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs] = res;
           const crit = pr.error || wl.error || ud.error;
           if (crit) throw crit;
           const soft = res.find(r => r.error);
@@ -5064,6 +5078,10 @@
             if ((ng.data || []).length) localStorage.setItem(seenKey, String(Date.parse(ng.data[0].created_at)));
             else if (!seen) localStorage.setItem(seenKey, String(Date.now()));
           } catch (_) {}
+          state.roomStats = {};
+          (rs.data || []).forEach(x => {
+            (state.roomStats[x.room_id] = state.roomStats[x.room_id] || {})[x.user_id] = { today: Number(x.today_sec), week: Number(x.week_sec) };
+          });
           state.radarIds = (rd.data || []).map(r => r.target_id);
           if (duel) {
             const mine = duel.challenger_id === uid;
