@@ -163,7 +163,7 @@
           <div id="onb-logo-slot" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0"></div>
           <div class="min-w-0">
             <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-500">SEBAT ARENA</span>
-            <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white truncate">Arenaya Kayıt Ol</h1>
+            <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white whitespace-nowrap">Arenaya Hoş Geldin</h1>
           </div>
         </div>
         <button id="onb-theme-btn" type="button" aria-label="Aydınlık / Karanlık Mod"
@@ -547,7 +547,7 @@
           <div class="flex items-start justify-between gap-3">
             <div>
               <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">SEBAT PASS</span>
-              <h2 class="text-lg font-black mt-1.5">Sınırsız Reklamsız &amp; +20% XP</h2>
+              <h2 class="text-lg font-black mt-1.5">Reklamsız &amp; Ayrıcalıklar</h2>
               <p class="text-xs text-slate-300 mt-1">Tüm reklamları kaldırır, aylık +2 ücretsiz Seri Dondurma Kalkanı ve altın profil çerçevesi sağlar.</p>
             </div>
             <div id="pass-badge-icon" class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center shrink-0"></div>
@@ -1806,7 +1806,6 @@
         const fullHours = Math.floor(mins / 60);
         let baseXP = 400 + blocks30 * 135 + (fullHours - 2) * 80;
         if (state.user.aiVerifiedToday) baseXP = Math.round(baseXP * 1.5);
-        if (state.user.sebatPass) baseXP = Math.round(baseXP * 1.2);
         let coins = 0;
         if (mins >= 300) {
           const extraHours = Math.floor((mins - 300) / 60);
@@ -2690,7 +2689,7 @@
         if (state.user.sebatPass) {
           passArea.innerHTML = `
             <div class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-between">
-              <span class="text-xs font-black text-emerald-300">SEBAT PASS AKTİF (+20% XP &amp; Reklamsız)</span>
+              <span class="text-xs font-black text-emerald-300">SEBAT PASS AKTİF (Reklamsız &amp; Ayrıcalıklar)</span>
               <span class="text-[11px] font-bold text-emerald-200">Üyelik Geçerli</span>
             </div>
           `;
@@ -4791,7 +4790,7 @@
           nameWrap.classList.toggle('hidden', !su);
           userWrap.classList.toggle('hidden', !su);
           avatarWrap.classList.toggle('hidden', !su);
-          document.querySelector('#onboarding-gate h1').textContent = su ? 'Arenaya Kayıt Ol' : 'Arenaya Giriş Yap';
+          document.querySelector('#onboarding-gate h1').textContent = su ? 'Arenaya Hoş Geldin' : 'Tekrar Hoş Geldin';
           document.getElementById('onb-submit-btn').textContent = su ? 'KAYIT OL (+30 JETON)' : 'GİRİŞ YAP';
           document.getElementById('onb-mode-btn').textContent = su ? 'Zaten hesabım var → Giriş yap' : 'Hesabım yok → Kayıt ol';
           document.getElementById('onb-password').autocomplete = su ? 'new-password' : 'current-password';
@@ -5011,8 +5010,12 @@
           const prof = { username: String(u.username || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), display_name: cleanTxt(u.displayName).slice(0, 26), bio: cleanTxt(u.bio).slice(0, 160), selected_domain: state.selectedDomain };
           const ps = JSON.stringify(prof);
           if (ps !== SB.snap.profile) {
-            const r = await c.from('profiles').update(prof).eq('id', SB.uid);
-            if (r.error) { showToast(sbMsg(r.error), 'error'); refresh = true; } else { SB.snap.profile = ps; changed = true; }
+            let oldP = {}; try { oldP = JSON.parse(SB.snap.profile || '{}'); } catch (_) {}
+            const diff = {}; Object.keys(prof).forEach(k => { if (prof[k] !== oldP[k]) diff[k] = prof[k]; });
+            const r = await c.from('profiles').update(diff).eq('id', SB.uid).select('id');
+            if (r.error) { showToast('Profil kaydedilemedi: ' + sbMsg(r.error), 'error'); refresh = true; }
+            else if (!r.data || !r.data.length) { showToast('Profil kaydedilemedi (izin yok).', 'error'); refresh = true; }
+            else { SB.snap.profile = ps; changed = true; }
           }
           const udo = { exams: state.exams, gano: state.ganoCourses };
           const us = JSON.stringify(udo);
