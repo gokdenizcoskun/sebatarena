@@ -281,7 +281,7 @@
         <div id="claim-banner-icon" class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0"></div>
         <div class="min-w-0">
           <p class="text-xs font-black text-amber-600 dark:text-amber-300 uppercase tracking-wide">Elmas Sebat 1.lik Ödülü Hazır!</p>
-          <p class="text-[11px] text-slate-700 dark:text-slate-300 truncate">Titan Terfisi + 1 Ay Sebat Pass + 1.000 Jeton</p>
+          <p class="text-[11px] text-slate-700 dark:text-slate-300 truncate">Titan Terfisi + 1.000 Jeton</p>
         </div>
       </div>
       <button id="claim-season-reward-btn" type="button"
@@ -549,7 +549,7 @@
 
       <!-- ==================== TAB 4: KASA & PASS ==================== -->
       <section id="tab-kasa" class="hidden space-y-4">
-        <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/40 shadow-lg">
+        <div id="kasa-pass-card" class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/40 shadow-lg">
           <div class="flex items-start justify-between gap-3">
             <div>
               <span class="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">SEBAT PASS</span>
@@ -561,7 +561,7 @@
           <div id="sebat-pass-action-area" class="mt-4"></div>
         </div>
 
-        <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div id="kasa-shopier-card" class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
           <div class="flex items-start justify-between gap-3">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-500">FİZİKSEL AJANDA AVANTAJI</span>
@@ -573,7 +573,7 @@
           <div id="shopier-coupon-area" class="mt-3.5"></div>
         </div>
 
-        <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div id="kasa-ad-card" class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-sm font-black text-slate-900 dark:text-white">Jeton Kazanım Merkezi</h3>
@@ -770,7 +770,7 @@
         </button>
         <button data-tab="kasa" type="button" class="nav-tab-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
           <span id="nav-icon-kasa" class="w-6 h-6 mb-0.5"></span>
-          <span class="text-[10px] font-extrabold">Kasa &amp; Pass</span>
+          <span class="text-[10px] font-extrabold">Kasa</span>
         </button>
         <button data-tab="profil" type="button" class="nav-tab-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
           <span id="nav-icon-profil" class="w-6 h-6 mb-0.5"></span>
@@ -893,7 +893,7 @@
 
       const LEAGUES = [
         { id: 'titan', name: 'Efsanevi Titan', short: 'Titan', minXP: 14000, cap: 20, reward: '1. Sıra: Efsanevi Titan Kupası Nişanı' },
-        { id: 'elmas', name: 'Elmas Sebat', short: 'Elmas', minXP: 8000, cap: 20, reward: '1. Sıra: Titan Ligi Terfisi + 1 Ay Ücretsiz Sebat Pass + 1.000 Sebat Jetonu' },
+        { id: 'elmas', name: 'Elmas Sebat', short: 'Elmas', minXP: 8000, cap: 20, reward: '1. Sıra: Titan Ligi Terfisi + 1.000 Sebat Jetonu' },
         { id: 'demir', name: 'Demir İrade', short: 'Demir', minXP: 4000, cap: 20, reward: 'İlk 3: Elmas Sebat Terfi Havuzu + 250 Jeton' },
         { id: 'celik', name: 'Çelik İrade', short: 'Çelik', minXP: 1500, cap: 20, reward: 'İlk 5: Demir İrade Terfi Havuzu + 100 Jeton' },
         { id: 'bronz', name: 'Bronz Kıvılcım', short: 'Bronz', minXP: 0, cap: Infinity, reward: '1.500+ XP ve 20. sırayı geçerek Çelik İrade ligine terfi et!' }
@@ -926,7 +926,6 @@
         { id: 'books_3', title: 'Kitap Kurdu', desc: '3 kitabı Okundu olarak işaretle.', vector: 'tome', tier: 'silver', w: 26 },
         { id: 'books_10', title: 'Kütüphane Efendisi', desc: '10 kitabı Okundu olarak işaretle.', vector: 'tome', tier: 'gold', w: 50 },
         { id: 'avatar_10', title: 'Koleksiyoncu', desc: '10 farklı avatara sahip ol.', vector: 'star', tier: 'silver', w: 22 },
-        { id: 'pass', title: 'Sebat Pass Üyesi', desc: 'Sebat Pass aboneliğine sahip ol.', vector: 'ticket', tier: 'gold', w: 42 },
         { id: 'founder', title: 'Kurucu Savaşçı', desc: 'Arenaya ilk 100 kayıtlı savaşçıdan biri olarak katıl.', vector: 'torch', tier: 'diamond', w: 68 },
         { id: 'season_top3', title: 'Sezon Podyumu', desc: 'Sezon sonunda ligini ilk 3 içinde bitir.', vector: 'podium', tier: 'gold', w: 72 },
         { id: 'season_celik_1', title: 'Çelik Ligi Şampiyonu', desc: 'Sezon sonunda Çelik İrade ligini 1. bitir.', vector: 'trophy', tier: 'silver', w: 78 },
@@ -4343,15 +4342,16 @@
                   <p class="text-xs font-black text-sky-400">Seri Dondurma Kalkanı: ${state.user.shields} Adet</p>
                   <p class="text-[11px] text-slate-500">Yeni güne geçerken mühür yapmadıysan otomatik devreye girer.</p>
                 </div>
-                <button type="button" id="use-shield-now-btn" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-black">
+                ${LIVE_MODE ? '' : `<button type="button" id="use-shield-now-btn" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-black">
                   Kalkan Kullan
-                </button>
+                </button>`}
               </div>
             </div>
           `);
-          document.getElementById('use-shield-now-btn').onclick = () => {
+          const useShieldBtn = document.getElementById('use-shield-now-btn');
+          if (useShieldBtn) useShieldBtn.onclick = () => {
             if (state.user.shields <= 0) {
-              showToast('Kullanılabilir Seri Dondurma Kalkanın yok. Kasa & Pass sekmesinden alabilirsin.', 'warn');
+              showToast('Kullanılabilir Seri Dondurma Kalkanın yok. Kasa sekmesinden alabilirsin.', 'warn');
               return;
             }
             state.user.shields -= 1;
@@ -4381,7 +4381,7 @@
           state.user.coins += 1000;
           saveState();
           renderAll();
-          showToast('TEBRİKLER! Titan Ligi + 1 Ay Sebat Pass + 1.000 Sebat Jetonu hesabına tanımlandı!', 'success');
+          showToast('TEBRİKLER! Titan Ligi + 1.000 Sebat Jetonu hesabına tanımlandı!', 'success');
         });
 
         // Full Feed Modal (Scroll-preserving fire support!)
@@ -5296,6 +5296,7 @@
         document.querySelectorAll('.nav-tab-btn').forEach(b => b.addEventListener('click', () => sbHydrate({ quiet: true })));
         const adv = document.getElementById('advance-day-btn');
         if (adv && adv.parentElement) adv.parentElement.classList.add('hidden');
+        ['kasa-pass-card', 'kasa-shopier-card', 'kasa-ad-card', 'season-claim-banner'].forEach(id => { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.style.display = 'none'; } });
       }
 
       function sbInstallGuards() {
