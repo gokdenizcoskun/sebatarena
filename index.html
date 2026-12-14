@@ -5100,14 +5100,15 @@
             c.rpc('my_room_stats'),
             c.from('plan_checks').select('day').eq('user_id', uid).eq('day', todayISO()),
             c.from('user_blocks').select('blocker_id,blocked_id'),
-            c.rpc('get_season')
+            c.rpc('get_season'),
+            c.from('season_rewards').select('season_no,league,rank,coins,promoted_to').eq('user_id', uid).eq('seen', false).order('season_no', { ascending: true })
           ]);
-          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs, pc, bl, se] = res;
+          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs, pc, bl, se, sw] = res;
           { const sr = Array.isArray(se.data) ? se.data[0] : se.data;
             if (sr && sr.start_date) { SEASON.no = sr.no; SEASON.start = String(sr.start_date).slice(0, 10); SEASON.days = sr.days; } }
           const crit = pr.error || wl.error || ud.error;
           if (crit) throw crit;
-          const soft = res.filter(r => r !== bl && r !== se).find(r => r.error);
+          const soft = res.filter(r => r !== bl && r !== se && r !== sw).find(r => r.error);
           if (soft && !(opts && opts.quiet)) showToast('Bazı veriler yüklenemedi: ' + sbMsg(soft.error), 'warn');
           const roomIds = (rm.data || []).map(r => r.room_id);
           const mem = roomIds.length ? await c.from('room_members').select('room_id,user_id').in('room_id', roomIds) : { data: [] };
@@ -5190,6 +5191,23 @@
             (state.roomStats[x.room_id] = state.roomStats[x.room_id] || {})[x.user_id] = { today: Number(x.today_sec), week: Number(x.week_sec) };
           });
           state.radarIds = (rd.data || []).map(r => r.target_id);
+          if (sw && sw.data && sw.data.length && !SB.rewardShown) {
+            SB.rewardShown = true;
+            const rows = sw.data.map(x => {
+              const lgName = (LEAGUES.find(l => l.id === x.league) || {}).name || x.league;
+              const up = x.promoted_to ? ((LEAGUES.find(l => l.id === x.promoted_to) || {}).name || x.promoted_to) : '';
+              return `<div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+                <p class="text-xs font-black text-amber-500">Sezon ${x.season_no} sona erdi</p>
+                <p class="text-sm font-black">${feedEsc(lgName)} ligini ${x.rank}. sırada bitirdin</p>
+                ${x.promoted_to ? `<p class="text-xs font-bold text-emerald-500">${feedEsc(up)} ligine terfi ettin!</p>` : ''}
+                ${x.coins ? `<p class="text-xs font-bold text-amber-500">+${x.coins.toLocaleString('tr-TR')} Sebat Jetonu hesabına eklendi</p>` : ''}
+              </div>`;
+            }).join('');
+            setTimeout(() => {
+              openModal('Sezon Sonuçların', `<div class="space-y-2.5">${rows}<p class="text-[11px] text-slate-500">Yeni sezon başladı, sezon XP'n sıfırlandı. Başarılar rozetlerinde kalır.</p></div>`);
+              c.rpc('mark_season_rewards_seen');
+            }, 700);
+          }
           if (duel) {
             const mine = duel.challenger_id === uid;
             state.activeDuel = {
