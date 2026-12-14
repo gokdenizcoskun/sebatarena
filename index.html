@@ -3800,23 +3800,33 @@
         });
       }
       /* --- HAFTALIK SEBAT KARNESİ --- */
-      function buildWeeklyReportHTML() {
+      let weeklyOffset = 0;
+      function buildWeeklyReportHTML(offset) {
+        offset = offset || 0;
         const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-        const base = new Date(todayISO() + 'T12:00:00');
+        const today = todayISO();
+        const created = state.user.createdISO || '';
+        const toISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const nowD = new Date(today + 'T12:00:00');
+        const monday = new Date(nowD); monday.setDate(nowD.getDate() - ((nowD.getDay() + 6) % 7) + offset * 7);
         const days = [];
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(base); d.setDate(base.getDate() - i);
-          const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-          const dl = state.focusLogs.filter(l => l.date === iso);
-          days.push({ iso, name: dayNames[d.getDay()], n: dl.length, sec: dl.reduce((a, l) => a + l.seconds, 0), xp: dl.reduce((a, l) => a + l.xp, 0), coins: dl.reduce((a, l) => a + (l.coins || 0), 0) });
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday); d.setDate(monday.getDate() + i);
+          const iso = toISO(d);
+          const valid = iso <= today && (!created || iso >= created);
+          const dl = valid ? state.focusLogs.filter(l => l.date === iso) : [];
+          days.push({ iso, valid, name: dayNames[d.getDay()], n: dl.length, sec: dl.reduce((a, l) => a + l.seconds, 0), xp: dl.reduce((a, l) => a + l.xp, 0), coins: dl.reduce((a, l) => a + (l.coins || 0), 0) });
         }
+        const elapsed = days.filter(d => d.valid).length;
         let prevSec = 0;
-        for (let i = 13; i >= 7; i--) {
-          const d = new Date(base); d.setDate(base.getDate() - i);
-          const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        for (let i = 0; i < Math.max(1, days.filter(d => d.iso <= today).length); i++) {
+          const d = new Date(monday); d.setDate(monday.getDate() - 7 + i);
+          const iso = toISO(d);
+          if (created && iso < created) continue;
           prevSec += state.focusLogs.filter(l => l.date === iso).reduce((a, l) => a + l.seconds, 0);
         }
+        const wkLabel = offset === 0 ? 'Bu hafta' : 'Geçen hafta';
         const isoSet = new Set(days.map(d => d.iso));
         const logs = state.focusLogs.filter(l => isoSet.has(l.date)).sort((a, b) => (a.date < b.date ? -1 : 1));
         const totSec = days.reduce((a, d) => a + d.sec, 0);
@@ -3838,25 +3848,30 @@
         return `${css}<div style="padding:28px;font-family:Inter,Arial,sans-serif;background:#fff;color:#0f172a">
           <div class="wr-sec" style="background:#fffbeb"><div style="font-size:11px;font-weight:800;color:#b45309;letter-spacing:.12em">SEBAT ARENA • HAFTALIK KARNE</div>
             <h1 style="font-size:22px;font-weight:900;margin:4px 0">${esc(state.user.displayName)} <span style="font-size:13px;color:#64748b">@${esc(state.user.username)}</span></h1>
-            <div style="font-size:12px">${isoToTRDate(days[0].iso)} – ${isoToTRDate(days[6].iso)} • ${esc(lg.name)}${rank ? ' • Lig sırası #' + rank : ''} • Aktif cephe: ${esc(state.selectedDomain)}</div></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${kpi('Toplam Odak', (totSec / 3600).toFixed(1) + ' sa')}${kpi('Geçen Haftaya Göre', prevSec ? ((totSec >= prevSec ? '+' : '−') + (Math.abs(totSec - prevSec) / 3600).toFixed(1) + ' sa') : '—')}${kpi('Aktif Gün', activeDays + '/7')}${kpi('Haftalık XP', totXP.toLocaleString('tr-TR'))}${kpi('Güncel Seri', state.user.streak + ' gün')}${kpi('En Verimli Gün', totSec ? best.name : '—')}</div>
-          <div class="wr-sec"><p class="wr-h">Günlük Döküm</p><table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Gün</th><th ${th}>Mühür</th><th ${th}>Süre</th><th ${th}>XP</th></tr></thead><tbody>${days.map(d => `<tr><td>${isoToTRDate(d.iso)}</td><td>${d.name}</td><td>${d.n}</td><td>${(d.sec / 3600).toFixed(1)} sa</td><td>${d.xp}</td></tr>`).join('')}</tbody></table></div>
-          <div class="wr-sec"><p class="wr-h">Mühür Oturumları</p>${logs.length ? `<table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Cephe</th><th ${th}>Hedef</th><th ${th}>Süre</th><th ${th}>XP</th></tr></thead><tbody>${logs.map(l => `<tr><td>${isoToTRDate(l.date)}</td><td>${esc(l.domain)}</td><td>${esc(l.goal || 'Genel Odak Mührü')}</td><td>${formatHumanDuration(l.seconds)}</td><td>${l.xp}</td></tr>`).join('')}</tbody></table>` : empty('Bu hafta tamamlanmış mühür yok.')}</div>
+            <div style="font-size:12px">${wkLabel}: ${isoToTRDate(days[0].iso)} – ${isoToTRDate(days[6].iso)} • ${esc(lg.name)}${rank ? ' • Lig sırası #' + rank : ''} • Aktif cephe: ${esc(state.selectedDomain)}</div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${kpi('Toplam Odak', (totSec / 3600).toFixed(1) + ' sa')}${kpi('Önceki Haftaya Göre', prevSec ? ((totSec >= prevSec ? '+' : '−') + (Math.abs(totSec - prevSec) / 3600).toFixed(1) + ' sa') : '—')}${kpi('Aktif Gün', activeDays + '/' + Math.max(elapsed, 1))}${kpi('Haftalık XP', totXP.toLocaleString('tr-TR'))}${kpi('Güncel Seri', state.user.streak + ' gün')}${kpi('En Verimli Gün', totSec ? best.name : '—')}</div>
+          <div class="wr-sec"><p class="wr-h">Günlük Döküm</p><table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Gün</th><th ${th}>Mühür</th><th ${th}>Süre</th><th ${th}>XP</th></tr></thead><tbody>${days.map(d => d.valid ? `<tr><td>${isoToTRDate(d.iso)}</td><td>${d.name}</td><td>${d.n}</td><td>${(d.sec / 3600).toFixed(1)} sa</td><td>${d.xp}</td></tr>` : `<tr style="color:#94a3b8"><td>${isoToTRDate(d.iso)}</td><td>${d.name}</td><td>—</td><td>—</td><td>—</td></tr>`).join('')}</tbody></table></div>
+          <div class="wr-sec"><p class="wr-h">Mühür Oturumları</p>${logs.length ? `<table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Cephe</th><th ${th}>Hedef</th><th ${th}>Süre</th><th ${th}>XP</th></tr></thead><tbody>${logs.map(l => `<tr><td>${isoToTRDate(l.date)}</td><td>${esc(l.domain)}</td><td>${esc(l.goal || 'Genel Odak Mührü')}</td><td>${formatHumanDuration(l.seconds)}</td><td>${l.xp}</td></tr>`).join('')}</tbody></table>` : empty(wkLabel + ' tamamlanmış mühür yok.')}</div>
           <div class="wr-sec"><p class="wr-h">Cephe Dağılımı</p>${domRows ? `<table class="wr"><thead><tr><th ${th}>Cephe</th><th ${th}>Süre</th><th ${th}>Oran</th></tr></thead><tbody>${domRows}</tbody></table>` : empty('Veri yok.')}</div>
-          <div class="wr-sec"><p class="wr-h">Denemeler</p>${weekExams.length ? `<table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Deneme</th><th ${th}>D / Y</th><th ${th}>Net</th></tr></thead><tbody>${weekExams.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.name)} (${esc(e.category)})</td><td>${e.correct} / ${e.wrong}</td><td>${e.net.toFixed(2)}</td></tr>`).join('')}</tbody></table>` : empty('Bu hafta kayıtlı deneme yok.')}${latestExams.length ? `<p style="margin:8px 0 0;font-size:11px;color:#475569"><strong>Son netler:</strong> ${latestExams.map(e => esc(e.category) + ' ' + e.net.toFixed(2)).join(' • ')}</p>` : ''}</div>
+          <div class="wr-sec"><p class="wr-h">Denemeler</p>${weekExams.length ? `<table class="wr"><thead><tr><th ${th}>Tarih</th><th ${th}>Deneme</th><th ${th}>D / Y</th><th ${th}>Net</th></tr></thead><tbody>${weekExams.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.name)} (${esc(e.category)})</td><td>${e.correct} / ${e.wrong}</td><td>${e.net.toFixed(2)}</td></tr>`).join('')}</tbody></table>` : empty(wkLabel + ' kayıtlı deneme yok.')}${latestExams.length ? `<p style="margin:8px 0 0;font-size:11px;color:#475569"><strong>Son netler:</strong> ${latestExams.map(e => esc(e.category) + ' ' + e.net.toFixed(2)).join(' • ')}</p>` : ''}</div>
           <div style="font-size:10px;color:#64748b;text-align:center;padding-top:6px">Sebat Protokolü • Zinciri kırma, bugünü mühürle.</div></div>`;
       }
 
       function generateWeeklyPDFReport() {
+        weeklyOffset = 0;
         openModal('Haftalık Sebat Karnesi', `
           <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="wk-this" class="py-2 rounded-xl text-xs font-black bg-amber-500 text-slate-950">Bu hafta</button>
+              <button type="button" id="wk-last" class="py-2 rounded-xl text-xs font-black bg-slate-200 dark:bg-slate-800">Geçen hafta</button>
+            </div>
             <div id="weekly-preview-wrap" class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white" style="max-height:58vh;overflow-y:auto">
-              <div id="weekly-preview-sizer" style="position:relative;overflow:hidden"><div id="weekly-report-root" style="width:794px;transform-origin:top left;background:#fff">${buildWeeklyReportHTML()}</div></div>
+              <div id="weekly-preview-sizer" style="position:relative;overflow:hidden"><div id="weekly-report-root" style="width:794px;transform-origin:top left;background:#fff">${buildWeeklyReportHTML(0)}</div></div>
             </div>
             <button id="weekly-pdf-btn" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">PDF OLARAK İNDİR</button>
             <p class="text-[11px] text-slate-500">PDF cihazına kaydedilir; oradan yazdırabilir veya paylaşabilirsin.</p>
           </div>`);
-        requestAnimationFrame(() => {
+        const fitWeekly = () => requestAnimationFrame(() => {
           const wrap = document.getElementById('weekly-preview-wrap');
           const root = document.getElementById('weekly-report-root');
           const sizer = document.getElementById('weekly-preview-sizer');
@@ -3865,6 +3880,16 @@
           root.style.transform = `scale(${sc})`;
           sizer.style.height = Math.ceil(root.offsetHeight * sc) + 'px';
         });
+        fitWeekly();
+        const setWeek = off => {
+          weeklyOffset = off;
+          document.getElementById('weekly-report-root').innerHTML = buildWeeklyReportHTML(off);
+          document.getElementById('wk-this').className = 'py-2 rounded-xl text-xs font-black ' + (off === 0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 dark:bg-slate-800');
+          document.getElementById('wk-last').className = 'py-2 rounded-xl text-xs font-black ' + (off === -1 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 dark:bg-slate-800');
+          fitWeekly();
+        };
+        document.getElementById('wk-this').onclick = () => setWeek(0);
+        document.getElementById('wk-last').onclick = () => setWeek(-1);
         document.getElementById('weekly-pdf-btn').onclick = downloadWeeklyPdf;
       }
 
@@ -3900,7 +3925,7 @@
             pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, sh * pw / canvas.width);
             y += sh; page++;
           }
-          await dl.save({ filename: 'sebat-karnesi-' + todayISO() + '.pdf', data: pdf.output('blob') });
+          await dl.save({ filename: 'sebat-karnesi-' + todayISO() + (weeklyOffset === -1 ? '-gecen-hafta' : '') + '.pdf', data: pdf.output('blob') });
           showToast('Sebat karnesi PDF olarak kaydedildi.', 'success');
         } catch (e) {
           if (!e || e.code !== 'declined') showToast('PDF oluşturulamadı' + (e && e.message ? ': ' + e.message : '.'), 'error');
@@ -5149,7 +5174,7 @@
             customPhotoUrl: p.photo_url || null, ownedAvatars: (ow.data || []).map(o => o.avatar_id),
             xp: p.xp, recordXP: p.record_xp, coins: w.coins, streak, shields: w.shields,
             shieldsPurchasedThisMonth: w.shields_bought_month === today.slice(0, 7) ? w.shields_bought : 0,
-            league: p.league, sebatPass: w.sebat_pass
+            league: p.league, sebatPass: w.sebat_pass, createdISO: p.created_at ? String(p.created_at).slice(0, 10) : ''
           });
           state.user.books = (bk.data || []).map(b => ({ id: b.id, title: b.title, author: b.author, status: b.status, date: b.finished_on ? isoToTRDate(b.finished_on) : '' }));
           state.selectedDomain = p.selected_domain;
