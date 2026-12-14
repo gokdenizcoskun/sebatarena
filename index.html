@@ -5353,12 +5353,26 @@
             SB.client.rpc('set_presence', { p_focus_until: until, p_ping: !!ping && !document.hidden }).then(() => {}, () => {});
           } catch (_) {}
         };
-        setInterval(() => sbBeat(true), 45000);
+        setInterval(() => sbBeat(true), 20000);
         document.addEventListener('visibilitychange', () => sbBeat(true));
         document.addEventListener('click', e => {
           if (e.target.closest('#start-focus-btn,#complete-focus-btn,#cancel-focus-btn,#pause-resume-focus-btn')) setTimeout(() => sbBeat(true), 900);
         });
         setTimeout(() => sbBeat(true), 2500);
+        // Oda ekranı açıkken arkadaşların durumunu 8 sn'de bir tazele (sayfa yenilemeden)
+        let sbLastPres = '';
+        setInterval(async () => {
+          try {
+            if (document.hidden || !SB.client || !SB.uid || state.activeTab !== 'lig' || state.ligSubView !== 'rooms') return;
+            const pz = await SB.client.rpc('my_room_presence');
+            if (pz.error) return;
+            const m = {}; (pz.data || []).forEach(x => { m[x.user_id] = x.status; });
+            const sig = JSON.stringify(Object.keys(m).sort().map(k => k + ':' + m[k]));
+            if (sig === sbLastPres) return;
+            sbLastPres = sig; state.roomPresence = m;
+            if (state.activeTab === 'lig') renderLigVeOdalar();
+          } catch (_) {}
+        }, 8000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) sbHydrate({ quiet: true }); });
         document.querySelectorAll('.nav-tab-btn').forEach(b => b.addEventListener('click', () => sbHydrate({ quiet: true })));
         const adv = document.getElementById('advance-day-btn');
