@@ -2417,7 +2417,16 @@
         updateFocusPreview();
       }
 
+      // Ekranda görünen çark konumunu esas al (mühür bitince/sekme değişince değişkenle görüntü ayrışmasın)
+      function syncWheelsFromScroll() {
+        [['wheel-hours', 23, v => { wheelHours = v; }], ['wheel-minutes', 59, v => { wheelMinutes = v; }], ['wheel-seconds', 59, v => { wheelSeconds = v; }]].forEach(w => {
+          const el = document.getElementById(w[0]);
+          if (el && el.clientHeight > 0) w[2](Math.min(w[1], Math.max(0, Math.round(el.scrollTop / 52))));
+        });
+      }
+
       function updateFocusPreview() {
+        syncWheelsFromScroll();
         const totalSec = wheelHours * 3600 + wheelMinutes * 60 + wheelSeconds;
         document.getElementById('focus-preview-duration').textContent = formatHumanDuration(totalSec);
         const rew = calculateSealRewards(totalSec);
@@ -4515,6 +4524,7 @@
         });
 
         document.getElementById('start-focus-btn').addEventListener('click', () => {
+          syncWheelsFromScroll();
           const totalSec = wheelHours * 3600 + wheelMinutes * 60 + wheelSeconds;
           if (totalSec < 60) {
             showToast('Lütfen en az 1 dakikalık bir süre seçin (Ödül barajı: 2 saat).', 'warn');
@@ -5407,6 +5417,7 @@
       async function sbHandleClick(t) {
         const c = SB.client;
         if (t.id === 'start-focus-btn') {
+          syncWheelsFromScroll();
           const totalSec = wheelHours * 3600 + wheelMinutes * 60 + wheelSeconds;
           if (totalSec < 60) { showToast('Lütfen en az 1 dakikalık bir süre seçin (Ödül barajı: 2 saat).', 'warn'); return; }
           const goalTxt = cleanTxt(document.getElementById('focus-goal-input').value.trim());
