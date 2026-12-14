@@ -2683,7 +2683,11 @@
                           ${hoursLine}
                         </div>
                       </div>
-                      ${isMe ? `<span class="text-[10px] font-bold text-emerald-500">Aktif</span>` : `
+                      ${isMe ? `<span class="text-[10px] font-bold text-emerald-500">Aktif</span>` : (LIVE_MODE && (state.roomPresence || {})[mem.id] === 'focus') ? `
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-[11px] font-black shrink-0">Odaklanıyor</span>
+                      ` : (LIVE_MODE && (state.roomPresence || {})[mem.id] === 'active') ? `
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px] font-black shrink-0">Aktif</span>
+                      ` : `
                         <button type="button" data-nudge-user="${mem.id}"
                           class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[11px] font-black shrink-0">
                           Dürt
@@ -5215,6 +5219,8 @@
           (rs.data || []).forEach(x => {
             (state.roomStats[x.room_id] = state.roomStats[x.room_id] || {})[x.user_id] = { today: Number(x.today_sec), week: Number(x.week_sec) };
           });
+          state.roomPresence = {};
+          try { const pz = await c.rpc('my_room_presence'); (pz.data || []).forEach(x => { state.roomPresence[x.user_id] = x.status; }); } catch (_) {}
           state.radarIds = (rd.data || []).map(r => r.target_id);
           if (sw && sw.data && sw.data.length && !SB.rewardShown) {
             SB.rewardShown = true;
@@ -5338,6 +5344,21 @@
         if (SB.loops) return;
         SB.loops = true;
         setInterval(() => { if (!document.hidden && !SB.pushTimer) sbHydrate({ quiet: true }); }, 60000);
+        // Durum sinyali: mühür bitiş zamanı + "uygulamadayım" (ekran kapalıyken mühür durumu sunucuda kalır)
+        const sbBeat = (ping) => {
+          try {
+            if (!SB.client || !SB.uid) return;
+            const ft = state.focusTimer;
+            const until = (ft && ft.running && !ft.paused && ft.remainingSeconds > 0) ? new Date(Date.now() + ft.remainingSeconds * 1000).toISOString() : null;
+            SB.client.rpc('set_presence', { p_focus_until: until, p_ping: !!ping && !document.hidden }).then(() => {}, () => {});
+          } catch (_) {}
+        };
+        setInterval(() => sbBeat(true), 45000);
+        document.addEventListener('visibilitychange', () => sbBeat(true));
+        document.addEventListener('click', e => {
+          if (e.target.closest('#start-focus-btn,#complete-focus-btn,#cancel-focus-btn,#pause-resume-focus-btn')) setTimeout(() => sbBeat(true), 900);
+        });
+        setTimeout(() => sbBeat(true), 2500);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) sbHydrate({ quiet: true }); });
         document.querySelectorAll('.nav-tab-btn').forEach(b => b.addEventListener('click', () => sbHydrate({ quiet: true })));
         const adv = document.getElementById('advance-day-btn');
