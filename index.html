@@ -4835,8 +4835,37 @@
         };
       }
 
+      function sbShowResetModal() {
+        if (document.getElementById('sb-reset-modal')) return;
+        sbLoader(false);
+        const g = document.getElementById('onboarding-gate'); if (g) g.classList.add('hidden');
+        const d = document.createElement('div');
+        d.id = 'sb-reset-modal';
+        d.className = 'fixed inset-0 z-[100000] flex items-center justify-center p-5 bg-slate-950/90 backdrop-blur-sm';
+        d.innerHTML = `<div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-6 space-y-4">
+          <h2 class="text-lg font-black text-slate-900 dark:text-white">Yeni Şifre Belirle</h2>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">En az 8 karakterli yeni şifreni yaz.</p>
+          <input id="sb-reset-pw" type="password" autocomplete="new-password" placeholder="Yeni şifre" class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-amber-500" />
+          <button id="sb-reset-ok" type="button" class="w-full py-3 rounded-2xl bg-amber-500 text-slate-950 font-black text-sm">ŞİFREYİ KAYDET</button>
+        </div>`;
+        document.body.appendChild(d);
+        document.getElementById('sb-reset-ok').onclick = async () => {
+          const pw = document.getElementById('sb-reset-pw').value;
+          if (pw.length < 8) { showToast('Şifre en az 8 karakter olmalı.', 'warn'); return; }
+          const btn = document.getElementById('sb-reset-ok'); btn.disabled = true;
+          try {
+            const r = await SB.client.auth.updateUser({ password: pw });
+            if (r.error) throw r.error;
+            showToast('Şifren güncellendi!', 'success');
+            setTimeout(() => { location.replace(location.origin + location.pathname); }, 700);
+          } catch (e) { showToast(sbMsg(e), 'error'); btn.disabled = false; }
+        };
+      }
+
       async function sbBoot() {
+        SB.recovery = /type=recovery/.test(location.hash || '');
         SB.client = window.supabase.createClient(SB_URL, SB_KEY);
+        SB.client.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { SB.recovery = true; sbShowResetModal(); } });
         { // eski yerel (demo) verileri temizle; gerçek veri sunucudan gelir
           const keepTheme = state.theme, keepTimer = state.focusTimer;
           state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -4847,6 +4876,7 @@
         sbLoader(true);
         try {
           const r = await SB.client.auth.getSession();
+          if (SB.recovery && r.data && r.data.session) { sbShowResetModal(); return; }
           if (r.data && r.data.session) {
             SB.uid = r.data.session.user.id;
             await sbHydrate();
@@ -4876,6 +4906,7 @@
           box.innerHTML = `
             <div><label class="${lbl}">E-posta</label><input id="onb-email" type="email" autocomplete="email" placeholder="ornek@mail.com" class="${cls}" /></div>
             <div><label class="${lbl}">Şifre (en az 8 karakter)</label><div class="relative"><input id="onb-password" type="password" autocomplete="new-password" class="${cls} pr-12" /><button id="onb-eye-btn" type="button" aria-label="Şifreyi göster veya gizle" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-amber-500"></button></div></div>
+            <button id="onb-forgot-btn" type="button" class="hidden w-full text-xs font-bold text-slate-500 dark:text-slate-400 hover:underline">Şifremi unuttum</button>
             <button id="onb-mode-btn" type="button" class="w-full text-xs font-extrabold text-amber-600 dark:text-amber-400 hover:underline"></button>`;
           nameWrap.parentElement.insertBefore(box, nameWrap);
           const eyeOn = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -4893,10 +4924,22 @@
           document.getElementById('onb-submit-btn').textContent = su ? 'KAYIT OL (+30 JETON)' : 'GİRİŞ YAP';
           document.getElementById('onb-mode-btn').textContent = su ? 'Zaten hesabım var → Giriş yap' : 'Hesabım yok → Kayıt ol';
           document.getElementById('onb-password').autocomplete = su ? 'new-password' : 'current-password';
+          document.getElementById('onb-forgot-btn').classList.toggle('hidden', su);
         };
         apply();
         document.getElementById('onb-mode-btn').onclick = () => { mode = mode === 'signup' ? 'login' : 'signup'; apply(); };
         document.getElementById('onb-submit-btn').onclick = () => sbAuthSubmit(mode);
+        document.getElementById('onb-forgot-btn').onclick = async () => {
+          const email = document.getElementById('onb-email').value.trim();
+          if (!/^\S+@\S+\.\S+$/.test(email)) { showToast('Önce yukarıya kayıtlı e-postanı yaz.', 'warn'); return; }
+          if (Date.now() - (SB.lastReset || 0) < 60000) { showToast('Az önce gönderildi. Bir dakika bekleyip tekrar dene.', 'warn'); return; }
+          SB.lastReset = Date.now();
+          try {
+            const r = await SB.client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+            if (r.error) throw r.error;
+            showToast('Bu e-posta kayıtlıysa şifre sıfırlama bağlantısı gönderildi. Gelen kutunu (ve spam klasörünü) kontrol et.', 'success');
+          } catch (e) { showToast(sbMsg(e), 'error'); }
+        };
         let t = null;
         userInput.addEventListener('input', () => {
           clearTimeout(t);
