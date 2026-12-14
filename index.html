@@ -4825,8 +4825,8 @@
         return m;
       }
       function sbSeasonDay() {
-        const d = Math.floor((Date.parse(todayISO()) - Date.parse('2026-11-01')) / 86400000) + 1;
-        return Math.max(1, Math.min(60, d));
+        const d = Math.floor((Date.parse(todayISO()) - Date.parse(SEASON.start)) / 86400000) + 1;
+        return Math.max(1, Math.min(SEASON.days, d));
       }
       function sbLoader(on) {
         let el = document.getElementById('sb-loader');
@@ -5099,12 +5099,15 @@
             c.from('nudges').select('id,from_id,created_at').eq('to_id', uid).order('created_at', { ascending: false }).limit(5),
             c.rpc('my_room_stats'),
             c.from('plan_checks').select('day').eq('user_id', uid).eq('day', todayISO()),
-            c.from('user_blocks').select('blocker_id,blocked_id')
+            c.from('user_blocks').select('blocker_id,blocked_id'),
+            c.rpc('get_season')
           ]);
-          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs, pc, bl] = res;
+          const [pr, wl, lg, ud, bk, ow, rd, dl, rm, top, bd, fd, ng, rs, pc, bl, se] = res;
+          { const sr = Array.isArray(se.data) ? se.data[0] : se.data;
+            if (sr && sr.start_date) { SEASON.no = sr.no; SEASON.start = String(sr.start_date).slice(0, 10); SEASON.days = sr.days; } }
           const crit = pr.error || wl.error || ud.error;
           if (crit) throw crit;
-          const soft = res.filter(r => r !== bl).find(r => r.error);
+          const soft = res.filter(r => r !== bl && r !== se).find(r => r.error);
           if (soft && !(opts && opts.quiet)) showToast('Bazı veriler yüklenemedi: ' + sbMsg(soft.error), 'warn');
           const roomIds = (rm.data || []).map(r => r.room_id);
           const mem = roomIds.length ? await c.from('room_members').select('room_id,user_id').in('room_id', roomIds) : { data: [] };
@@ -5507,9 +5510,6 @@
          20. BOOTSTRAP
       ========================================================================= */
       window.addEventListener('DOMContentLoaded', () => {
-        if ('Notification' in window && Notification.permission === 'default') {
-          try { Notification.requestPermission(); } catch (_) {}
-        }
         applyTheme();
         bindGlobalEvents();
         try { if ('serviceWorker' in navigator && /^https:/.test(location.protocol)) navigator.serviceWorker.register('sw.js'); } catch (_) {}
