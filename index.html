@@ -2660,13 +2660,14 @@
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <h3 class="text-sm font-black text-slate-900 dark:text-white break-words leading-snug">${room.name}</h3>
+                  <h3 class="text-sm font-black text-slate-900 dark:text-white break-words leading-snug">${String(room.name).replace(/[<>&"']/g, '')}</h3>
                   <div class="flex items-center gap-2 mt-1">
                     <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Kod: ${room.code}</span>
                     <button type="button" data-copy-room="${room.code}"
                       class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline">
                       Kodu Kopyala
                     </button>
+                    ${(LIVE_MODE && room.ownerId && room.ownerId === SB.uid) ? `<button type="button" data-rename-room="${room.id}" class="text-[11px] font-extrabold text-amber-600 dark:text-amber-400 hover:underline">Adı Değiştir</button>` : ''}
                   </div>
                 </div>
                 <button type="button" data-leave-room="${room.id}"
@@ -2717,6 +2718,31 @@
             document.execCommand('copy');
             ta.remove();
             showToast(`Oda kodu panoya kopyalandı: ${code}`, 'success');
+          });
+        });
+
+        roomsEl.querySelectorAll('[data-rename-room]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rId = btn.dataset.renameRoom;
+            const room = state.privateRooms.find(r => r.id === rId);
+            if (!room) return;
+            openModal('Oda Adını Değiştir', `
+              <div class="space-y-3">
+                <input id="rename-room-input" type="text" maxlength="40" placeholder="Yeni oda adı"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold" />
+                <button id="rename-room-submit" type="button" class="w-full py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">Kaydet</button>
+              </div>
+            `);
+            document.getElementById('rename-room-input').value = String(room.name).replace(/[<>&"']/g, '');
+            document.getElementById('rename-room-submit').onclick = async () => {
+              const name = cleanTxt(document.getElementById('rename-room-input').value).trim().slice(0, 40);
+              if (!name) { showToast('Oda adı boş olamaz.', 'warn'); return; }
+              const r = await SB.client.rpc('rename_room', { p_room: rId, p_name: name });
+              if (r.error) { showToast(sbMsg(r.error), 'error'); return; }
+              closeModal();
+              await sbHydrate();
+              showToast('Oda adı güncellendi.', 'success');
+            };
           });
         });
 
@@ -5114,7 +5140,7 @@
             c.from('owned_avatars').select('avatar_id').eq('user_id', uid),
             c.from('radar').select('target_id').eq('user_id', uid),
             c.from('duels').select('*').in('status', ['pending', 'active']).order('created_at', { ascending: false }).limit(1),
-            c.from('room_members').select('room_id, rooms(id,name,code)').eq('user_id', uid),
+            c.from('room_members').select('room_id, rooms(id,name,code,owner_id)').eq('user_id', uid),
             c.from('profiles').select(SB_PCOLS).neq('id', uid).order('xp', { ascending: false }).limit(300),
             c.from('user_badges').select('badge_id').eq('user_id', uid),
             c.from('activity_feed').select('id,user_id,kind,meta,created_at').order('created_at', { ascending: false }).limit(40),
@@ -5252,7 +5278,7 @@
             } catch (_) {}
           }
           state.privateRooms = (rm.data || []).filter(r => r.rooms).map(r => ({
-            id: r.rooms.id, name: r.rooms.name, code: r.rooms.code,
+            id: r.rooms.id, name: r.rooms.name, code: r.rooms.code, ownerId: r.rooms.owner_id,
             members: (mem.data || []).filter(m => m.room_id === r.room_id).map(m => (m.user_id === uid ? 'me' : m.user_id))
           }));
           SB.snap.profile = JSON.stringify({ username: String(p.username || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), display_name: cleanTxt(p.display_name).slice(0, 26), bio: cleanTxt(p.bio).slice(0, 160), selected_domain: p.selected_domain });
