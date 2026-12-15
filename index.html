@@ -760,9 +760,9 @@ const hd = (g, ears = 1, y = 58) => (ears ? `<circle cx="25.5" cy="${y + 2}" r="
 const fc = (y = 59, opt = {}) => avEyes(y, 10, .9) + (opt.noCheek ? '' : avCheeks(y + 8, 16)) + (opt.noMouth ? '' : avSmile(y + 9, 4));
 Object.assign(ART, {
   skater: g => `${hd(g)}
-    <path d="M24 50 Q24 26 50 25 Q76 26 76 50 Q64 44 50 44 Q36 44 24 50Z" fill="#FF5A4E"/>
+    <path d="M23 49 Q23 25 50 24 Q77 25 77 49 Q64 45 50 45 Q36 45 23 49Z" fill="#FF5A4E"/>
     <path d="M70 46 Q84 44 90 50 Q82 54 72 52Z" fill="#E0433A"/><rect x="47" y="25" width="6" height="4" rx="2" fill="#E0433A"/>
-    <path d="M28 50 Q34 46 38 50 Q42 46 46 50" fill="none" stroke="#2B2233" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M24 46 Q50 38 76 46 L76.5 56 Q74 52 70 51 Q66 55 61 51 Q56 55 50 51 Q44 55 39 51 Q34 55 30 51 Q26 52 23.5 56Z" fill="#2B2233"/>
     ${fc(60)}`,
   artist: g => `<path d="M22 56 Q20 30 50 28 Q80 30 78 56 L78 74 Q72 70 70 62 L30 62 Q28 70 22 74Z" fill="#241A2E"/>${hd(g, 0)}
     <path d="M25 54 Q28 36 50 35 Q72 36 75 54 Q64 46 50 47 Q36 46 25 54Z" fill="#241A2E"/>
