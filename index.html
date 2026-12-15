@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Ubaden</title>
 <meta name="description" content="Odaklan, Uba büyüsün. Odak sayacı, günlük plan, arkadaş odaları ve lig." />
 <meta name="theme-color" content="#3D7FF0" />
@@ -261,10 +261,11 @@ nav .ni.on{color:var(--pri)}
 nav .fab{width:60px;height:60px;border-radius:21px;margin-top:-30px;background:linear-gradient(150deg,var(--pri2),var(--pri));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(61,127,240,.5);color:#fff}
 
 /* --- alt sayfa (sheet) ve bildirim --- */
-.veil{position:fixed;inset:0;background:rgba(14,22,50,.45);z-index:85;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s ease}
+.veil{position:fixed;inset:0;overscroll-behavior:contain;background:rgba(14,22,50,.45);z-index:85;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.sheet{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 18px calc(var(--safe-b) + 22px);animation:up .24s cubic-bezier(.2,.9,.3,1)}
+.sheet{width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 40vh 0 0 var(--bg),0 80vh 0 0 var(--bg);background:var(--bg);border-radius:28px 28px 0 0;padding:10px 18px calc(var(--safe-b) + 22px);animation:up .24s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.locked,.locked body{overflow:hidden;overscroll-behavior:none}
 .sheet .grab{width:42px;height:5px;border-radius:9px;background:#D5DEEE;margin:0 auto 12px}
 .sheet h3{font-size:18px;font-weight:800;margin-bottom:12px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -276,6 +277,16 @@ nav .fab{width:60px;height:60px;border-radius:21px;margin-top:-30px;background:l
 /* --- dalış --- */
 #dive{position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#2A5FCF 0%,#16357F 55%,#0B1B48 100%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(var(--safe-t) + 16px) 22px calc(var(--safe-b) + 26px);overflow:hidden}
 #dive .top{width:100%;max-width:480px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.88;gap:12px}
+#dive .dv-min{display:inline-flex;align-items:center;gap:4px;color:#fff;font-weight:700;font-size:13px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 12px 6px 8px;flex:none}
+#divebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 92px);z-index:60;width:calc(100% - 32px);max-width:460px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:20px;background:linear-gradient(120deg,#2A5FCF,#16357F);color:#fff;box-shadow:0 10px 26px rgba(22,53,127,.4);text-align:left;animation:up .25s ease}
+#divebar.hidden{display:none}
+body.diving #app{padding-bottom:calc(var(--safe-b) + 170px)}
+#divebar .db-u{width:44px;height:38px;flex:none}
+#divebar .db-u svg{width:100%;height:100%}
+#divebar .db-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+#divebar .db-t b{font-size:19px;font-variant-numeric:tabular-nums}
+#divebar .db-t small{font-size:11.5px;opacity:.8}
+#divebar .db-go{font-size:13px;font-weight:700;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 12px}
 #dive .top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dive .depth{position:absolute;left:22px;top:22%;bottom:24%;width:4px;border-radius:9px;background:rgba(255,255,255,.14)}
 #dive .depth i{position:absolute;left:-5px;width:14px;height:14px;border-radius:50%;background:#9FD0FF;box-shadow:0 0 12px #9FD0FF;transition:top 1s linear}
@@ -375,6 +386,7 @@ nav .fab{width:60px;height:60px;border-radius:21px;margin-top:-30px;background:l
 
 <div id="dive" class="hidden"></div>
 <div id="cel" class="hidden" role="dialog" aria-modal="true"></div>
+<button id="divebar" class="hidden" aria-label="Dalışa dön"><span class="db-u"></span><span class="db-t"><b id="db-clock">00:00</b><small id="db-state">Dalıştasın</small></span><span class="db-go">Dalışa dön</span></button>
 <div id="auth" class="hidden"></div>
 
 <script>
@@ -460,9 +472,10 @@ function sheet(title, html, onClose) {
   v.innerHTML = '<div class="sheet" role="dialog" aria-label="' + esc(title) + '"><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + html + '</div>';
   v.addEventListener('click', e => { if (e.target === v) { closeSheet(); if (onClose) onClose(); } });
   document.body.appendChild(v);
+  document.documentElement.classList.add('locked');
   return v.querySelector('.sheet');
 }
-function closeSheet() { const v = $('veil'); if (v) v.remove(); }
+function closeSheet() { const v = $('veil'); if (v) v.remove(); document.documentElement.classList.remove('locked'); }
 const ls = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
@@ -982,7 +995,7 @@ const DIVE_KEY = 'ubaden_dive';
 let D = null, tick = null, wake = null, chimed = false;
 
 function openDiveSetup(opt = {}) {
-  if (D) { showDive(); return; }
+  if (D) { expandDive(); return; }
   const tags = TAGS[S.me.purpose] || TAGS.diger;
   const last = ls.get('ubaden_last') || {};
   let tag = opt.task ? (last.tag || tags[0]) : (last.tag || tags[0]);
@@ -1028,7 +1041,7 @@ function showDive() {
     bubs += `<div class="dbub" style="width:${sz}px;height:${sz}px;left:${left}%;animation-duration:${d}s;animation-delay:${dl}s"></div>`;
   }
   el.innerHTML = `${bubs}
-    <div class="top"><span>🎯 ${esc(D.tag)}${D.goal ? ' · ' + esc(D.goal) : ''}</span><span>Ekran açık kalacak</span></div>
+    <div class="top"><button class="dv-min" id="dv-min" aria-label="Dalışı küçült"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>Küçült</button><span>🎯 ${esc(D.tag)}${D.goal ? ' · ' + esc(D.goal) : ''}</span></div>
     <div class="paused hidden" id="dv-paused">⏸ Duraklatıldı</div>
     <div class="depth"><i id="dv-dot"></i><span id="dv-m"></span></div>
     <div class="ubawrap">
@@ -1041,13 +1054,29 @@ function showDive() {
     <div class="btns"><button class="b-a" id="dv-pause">Duraklat</button><button class="b-b" id="dv-end">Yüzeye Çık</button></div>`;
   $('dv-pause').onclick = togglePause;
   $('dv-end').onclick = askEnd;
+  $('dv-min').onclick = minimizeDive;
+  $('divebar').classList.add('hidden'); document.body.classList.remove('diving');
   if (!D.target) $('dv-ring').style.display = 'none';
   clearInterval(tick); tick = setInterval(drawDive, 1000); drawDive();
   keepAwake();
 }
-function drawDive() {
+function minimizeDive() {
+  $('dive').classList.add('hidden');
+  const bar = $('divebar');
+  bar.querySelector('.db-u').innerHTML = ubaSVG({ eyes: 'closed', spout: false, acc: S.me.uba_accessory });
+  bar.classList.remove('hidden'); document.body.classList.add('diving');
+  drawDive();
+}
+function expandDive() {
   if (!D) return;
+  if ($('dv-clock')) { $('dive').classList.remove('hidden'); $('divebar').classList.add('hidden'); document.body.classList.remove('diving'); keepAwake(); drawDive(); }
+  else showDive();
+}
+function drawDive() {
+  if (!D) { $('divebar').classList.add('hidden'); return; }
   const f = focusedSec();
+  $('db-clock').textContent = clock(f);
+  $('db-state').textContent = D.pausedAt ? 'Duraklatıldı' : D.target ? 'Kalan ' + clock(Math.max(0, D.target - f)) : 'Dalıştasın';
   $('dv-clock').textContent = clock(f);
   const meters = Math.floor(f / 60);
   const frac = Math.min(1, meters / Math.max(30, D.target ? D.target / 60 : 120));
@@ -1095,7 +1124,7 @@ async function finishDive(sec) {
     const r = await S.c.rpc('finish_dive', { p_seconds: secs });
     if (r.error) throw r.error;
     D = null; ls.del(DIVE_KEY); releaseWake();
-    $('dive').classList.add('hidden'); $('dive').innerHTML = '';
+    $('dive').classList.add('hidden'); $('dive').innerHTML = ''; $('divebar').classList.add('hidden'); document.body.classList.remove('diving');
     const res = r.data || {};
     const before = stageOf(S.me.total_seconds).cur.id, streakBefore = S.me.streak || 0;
     await refresh();
@@ -1113,7 +1142,7 @@ async function finishDive(sec) {
     ], () => { if (task && !task.done) askTask(task); });
   } catch (e) {
     toast(sbMsg(e), 'bad');
-    if (/Aktif dalış yok/.test(String(e.message))) { D = null; ls.del(DIVE_KEY); releaseWake(); $('dive').classList.add('hidden'); }
+    if (/Aktif dalış yok/.test(String(e.message))) { D = null; ls.del(DIVE_KEY); releaseWake(); $('dive').classList.add('hidden'); $('divebar').classList.add('hidden'); document.body.classList.remove('diving'); }
     else { tick = setInterval(drawDive, 1000); }
   } finally { finishing = false; }
 }
@@ -1652,18 +1681,47 @@ document.addEventListener('click', async e => {
   else if (id === 'ac-logout') { if (D) { toast('Önce dalışı bitir.'); return; } await S.c.auth.signOut(); ls.del(DIVE_KEY); location.reload(); }
   else if (id === 'ac-delete') deleteAccount();
 });
+function userSlug(v) {
+  const m = { 'ç': 'c', 'Ç': 'c', 'ğ': 'g', 'Ğ': 'g', 'ı': 'i', 'I': 'i', 'İ': 'i', 'ö': 'o', 'Ö': 'o', 'ş': 's', 'Ş': 's', 'ü': 'u', 'Ü': 'u' };
+  return String(v).replace(/[çÇğĞıIİöÖşŞüÜ]/g, ch => m[ch]).toLowerCase().replace(/[\s.-]+/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+}
 function editProfile() {
   const p = S.me;
-  const el = sheet('Profili düzenle', `<label class="lbl" for="ep-n">Adın</label><input class="inp" id="ep-n" maxlength="26" />
+  const el = sheet('Profili düzenle', `<label class="lbl" for="ep-u">Kullanıcı adın</label><div style="position:relative"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700">@</span><input class="inp" id="ep-u" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" style="padding-left:32px" /></div><p class="note" id="ep-u-note">Harf, rakam ve _ (3-20 karakter).</p>
+    <div class="fld"><label class="lbl" for="ep-n">Adın</label><input class="inp" id="ep-n" maxlength="26" /></div>
     <div class="fld"><label class="lbl" for="ep-b">Hakkında (en fazla 160 karakter)</label><textarea class="inp" id="ep-b" maxlength="160" rows="3" style="height:auto;padding:12px;resize:none"></textarea></div>
     <p class="note">Avatarını Mağaza sekmesinden değiştirebilirsin.</p><button class="btn btn-pri" id="ep-go" style="margin-top:14px">Kaydet</button>`);
-  $('ep-n').value = p.display_name || ''; $('ep-b').value = p.bio || '';
+  $('ep-u').value = p.username || ''; $('ep-n').value = p.display_name || ''; $('ep-b').value = p.bio || '';
+  let free = true, ut = null;
+  $('ep-u').addEventListener('input', () => {
+    const inp = $('ep-u'), v = userSlug(inp.value);
+    if (inp.value !== v) inp.value = v;
+    clearTimeout(ut);
+    const note = $('ep-u-note'); note.className = 'note'; note.textContent = 'Harf, rakam ve _ (3-20 karakter).';
+    free = v === p.username;
+    if (v.length < 3 || v === p.username) return;
+    free = false;
+    ut = setTimeout(async () => {
+      const r = await S.c.rpc('username_available', { p_username: v });
+      if (r.error || $('ep-u').value !== v) return;
+      free = r.data !== false;
+      note.className = free ? 'note' : 'note bad';
+      note.textContent = free ? '@' + v + ' kullanılabilir ✓' : '@' + v + ' alınmış, başka bir ad dene.';
+    }, 400);
+  });
   el.querySelector('#ep-go').onclick = async () => {
-    const name = clean($('ep-n').value).slice(0, 26), bio = clean($('ep-b').value).slice(0, 160);
+    const user = $('ep-u').value.trim(), name = clean($('ep-n').value).slice(0, 26), bio = clean($('ep-b').value).slice(0, 160);
+    if (!/^[a-z0-9_]{3,20}$/.test(user)) { toast('Kullanıcı adı 3-20 karakter olmalı: harf, rakam ve _.', 'bad'); return; }
     if (name.length < 2) { toast('Adın en az 2 karakter olmalı.', 'bad'); return; }
-    const r = await S.c.from('profiles').update({ display_name: name, bio }).eq('id', S.uid);
+    const upd = { display_name: name, bio };
+    if (user !== p.username) {
+      const chk = await S.c.rpc('username_available', { p_username: user });
+      if (!chk.error && chk.data === false) { toast('@' + user + ' alınmış, başka bir ad dene.', 'bad'); return; }
+      upd.username = user;
+    }
+    const r = await S.c.from('profiles').update(upd).eq('id', S.uid);
     if (r.error) { toast(sbMsg(r.error), 'bad'); return; }
-    S.me.display_name = name; S.me.bio = bio; closeSheet(); renderUba(); renderHome(); toast('Profil güncellendi.', 'ok');
+    Object.assign(S.me, upd); closeSheet(); renderUba(); renderHome(); toast('Profil güncellendi.', 'ok');
   };
 }
 function pickPurpose() {
@@ -1856,6 +1914,7 @@ function go(name) {
 }
 document.querySelectorAll('nav .ni').forEach(b => b.onclick = () => go(b.dataset.go));
 $('nav-dive').onclick = () => openDiveSetup();
+$('divebar').onclick = expandDive;
 $('btn-dive').onclick = () => openDiveSetup();
 $('chip-coins').onclick = () => go('uba');
 
@@ -1889,7 +1948,7 @@ function showAuth(mode = 'signup') {
   if (su) {
     let t = null;
     $('au-user').addEventListener('input', () => {
-      const inp = $('au-user'), v = inp.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const inp = $('au-user'), v = userSlug(inp.value);
       if (inp.value !== v) inp.value = v;
       clearTimeout(t);
       const note = $('au-user-note'); note.className = 'note'; note.textContent = 'Harf, rakam ve _ (3-20 karakter).';
