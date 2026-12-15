@@ -6,9 +6,9 @@
 <title>Ubaden</title>
 <meta name="description" content="Odaklan, Uba büyüsün. Odak sayacı, günlük plan, arkadaş odaları ve lig." />
 <meta name="theme-color" content="#3D7FF0" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="sebat-apple-touch-icon.png" />
-<link rel="icon" type="image/png" href="sebat-icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest?v=2" />
+<link rel="apple-touch-icon" href="sebat-apple-touch-icon.png?v=2" />
+<link rel="icon" type="image/png" href="sebat-icon-192.png?v=2" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -108,7 +108,24 @@ input,textarea{font:inherit;color:var(--ink)}
 .mem .hr{text-align:right;flex:none}
 .mem .hr b{font-size:14.5px;font-weight:800}
 .mem .hr small{display:block;font-size:10.5px;color:var(--mut)}
-.av{position:relative;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.av{position:relative;width:40px;height:40px;display:block;flex:none}
+.av .avi{display:block;width:100%;height:100%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(20,32,74,.04)}
+.av .avi svg{display:block;width:100%;height:100%}
+.ico{display:inline-block;vertical-align:-.22em;flex:none}
+.fico .fl-o,.fico .fl-i{transform-box:fill-box;transform-origin:50% 100%}
+.fico.lit .fl-o{animation:flo 1.1s ease-in-out infinite alternate}
+.fico.lit .fl-i{animation:fli .7s ease-in-out infinite alternate}
+.fico.risk{opacity:.9}
+.fico.risk .fl-o{animation:flr 2.6s ease-in-out infinite;transform:scale(.86)}
+.fico.risk .fl-i{transform:scale(.8)}
+.fico.risk .fl-s{animation:smk 2.6s ease-out infinite}
+@keyframes flo{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(1.04,1.08) skewX(-2deg)}100%{transform:scale(.97,1.03) skewX(2deg)}}
+@keyframes fli{0%{transform:scale(1,1)}100%{transform:scale(.92,1.1)}}
+@keyframes flr{0%,100%{transform:scale(.86,.86)}50%{transform:scale(.82,.78)}}
+@keyframes smk{0%{opacity:0;transform:translateY(3px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-3px)}}
+.chip.risk{background:#FFF6EC;color:#B07A55}
+.chip.out{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.fico .fl-o,.fico .fl-i,.fico .fl-s{animation:none!important}}
 .av .dot{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;border:2.5px solid #fff}
 .legend{display:flex;gap:12px;font-size:11px;color:var(--mut);font-weight:600;margin-top:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
@@ -312,7 +329,7 @@ nav .fab{width:60px;height:60px;border-radius:21px;margin-top:-30px;background:l
   <section class="scr on" id="scr-home">
     <div class="hdr">
       <div><small id="greet">Merhaba</small><div class="h1" id="me-name">…</div></div>
-      <div class="row" style="gap:6px"><span class="chip" id="chip-streak">🔥 0</span><button class="chip" id="chip-coins">🪙 0</button></div>
+      <div class="row" style="gap:6px"><span class="chip" id="chip-streak">0</span><button class="chip" id="chip-coins">0</button></div>
     </div>
     <div class="ocean" id="ocean"></div>
     <div class="stats">
@@ -341,7 +358,7 @@ nav .fab{width:60px;height:60px;border-radius:21px;margin-top:-30px;background:l
   <!-- UBA (sonraki adımda) -->
   <section class="scr" id="scr-uba">
     <div class="hdr"><div><small>Senin balinan</small><div class="h1">Uba</div></div>
-      <div class="row" style="gap:6px"><span class="chip" id="u-shield">🛡️ 0</span><span class="chip" id="u-coins">🪙 0</span></div></div>
+      <div class="row" style="gap:6px"><span class="chip" id="u-shield">0</span><span class="chip" id="u-coins">0</span></div></div>
     <div id="u-hero"></div>
     <div class="seg" style="margin-top:14px" id="u-seg"><button data-t="shop" class="on">Mağaza</button><button data-t="dev">Gelişim</button><button data-t="acc">Hesap</button></div>
     <div id="u-body"></div>
@@ -505,12 +522,207 @@ $('boot-uba').innerHTML = ubaSVG({ eyes: 'open' });
 /* =====================================================================
    avatarlar
 ===================================================================== */
-const AV = { eagle: '🦅', wolf: '🐺', fox: '🦊', lion: '🦁', owl: '🦉', leopard: '🐆', panther: '🐈‍⬛', dragon: '🐉', astronaut: '🧑‍🚀', ninja: '🥷', robot: '🤖', wizard: '🧙', knight: '🤺', samurai: '🗡️', explorer: '🧭', scientist: '🧑‍🔬', pirate: '🏴‍☠️', viking: '🪓', alien: '👽', cyborg: '🦾', flag_tr: '🇹🇷', flag_az: '🇦🇿', flag_es: '🇪🇸', flag_de: '🇩🇪', flag_jp: '🇯🇵', flag_gb: '🇬🇧', flag_it: '🇮🇹', flag_br: '🇧🇷', flag_ar: '🇦🇷', kitty: '🐱', bunny: '🐰', bear: '🐻', duckling: '🐥', panda: '🐼', unicorn: '🦄', penguin: '🐧', axolotl: '🦎', hamster: '🐹', strawberry: '🍓', cloudgirl: '☁️', bowgirl: '🎀' };
-const AV_BG = ['#E6F0FF', '#FDE8E8', '#DCFCE7', '#FEF3C7', '#EDE9FE', '#FCE7F3', '#E0F2FE', '#FFEDD5'];
+const AN = '#1C2B5A';
+let avN = 0;
+const AVS = {
+  fox:      { name: 'Tilki',        bg: ['#FFE3CF', '#FFC9A3'] },
+  kitty:    { name: 'Kedi',         bg: ['#E9E6FF', '#D3CCFF'] },
+  bunny:    { name: 'Tavşan',       bg: ['#FFE6F0', '#FFCFE2'] },
+  bear:     { name: 'Ayı',          bg: ['#F6E7D6', '#EAD2B6'] },
+  duckling: { name: 'Ördek',        bg: ['#E3F4FF', '#C5E7FF'] },
+  frog:     { name: 'Kurbağa',      bg: ['#E6F8DF', '#CDEFC1'] },
+  panda:    { name: 'Panda',        bg: ['#E5F6EE', '#C6ECD9'] },
+  penguin:  { name: 'Penguen',      bg: ['#DDEBFF', '#BCD6FF'] },
+  hamster:  { name: 'Hamster',      bg: ['#FFF1DB', '#FFE0B0'] },
+  koala:    { name: 'Koala',        bg: ['#E8F0F7', '#D2DFEC'] },
+  raccoon:  { name: 'Rakun',        bg: ['#EEEAF7', '#DAD3EE'] },
+  seal:     { name: 'Fok',          bg: ['#DFF3FF', '#BFE6FF'] },
+  owl:      { name: 'Baykuş',       bg: ['#F1E8FF', '#DFCCFF'] },
+  wolf:     { name: 'Kurt',         bg: ['#E2E8F5', '#C8D3EA'] },
+  octopus:  { name: 'Ahtapot',      bg: ['#E8E4FF', '#CEC6FF'] },
+  turtle:   { name: 'Kaplumbağa',   bg: ['#E0F7F1', '#BDEDE0'] },
+  puffer:   { name: 'Balon balığı', bg: ['#D9F2FF', '#B3E3FF'] },
+  dolphin:  { name: 'Yunus',        bg: ['#E0F0FF', '#BDDCFF'] },
+  axolotl:  { name: 'Aksolotl',     bg: ['#E3F7FB', '#C3EDF5'] },
+  lion:     { name: 'Aslan',        bg: ['#FFF0D6', '#FFDFA8'] },
+  tiger:    { name: 'Kaplan',       bg: ['#E6F6E9', '#C8EBCF'] },
+  shark:    { name: 'Köpekbalığı',  bg: ['#DCEBFA', '#B6D2F0'] },
+  unicorn:  { name: 'Unicorn',      bg: ['#FCE7FF', '#EBCBFF'] },
+  dragon:   { name: 'Ejderha',      bg: ['#FFE9DE', '#FFD0BA'] }
+};
+function avEyes(y = 55, dx = 12, s = 1, cx = 50) {
+  const a = cx - dx, b = cx + dx;
+  return `<ellipse cx="${a}" cy="${y}" rx="${4.4 * s}" ry="${5.4 * s}" fill="${AN}"/><ellipse cx="${b}" cy="${y}" rx="${4.4 * s}" ry="${5.4 * s}" fill="${AN}"/>` +
+    `<circle cx="${a + 1.5 * s}" cy="${y - 2 * s}" r="${1.7 * s}" fill="#fff"/><circle cx="${b + 1.5 * s}" cy="${y - 2 * s}" r="${1.7 * s}" fill="#fff"/>`;
+}
+function avCheeks(y = 64, dx = 20, cx = 50, c = '#FF8FB1') {
+  return `<ellipse cx="${cx - dx}" cy="${y}" rx="5" ry="3.2" fill="${c}" opacity=".55"/><ellipse cx="${cx + dx}" cy="${y}" rx="5" ry="3.2" fill="${c}" opacity=".55"/>`;
+}
+const avSmile = (y = 66, w = 5, cx = 50) => `<path d="M${cx - w} ${y} Q${cx} ${y + w * .9} ${cx + w} ${y}" fill="none" stroke="${AN}" stroke-width="2.4" stroke-linecap="round"/>`;
+const avCat = (y = 68, cx = 50) => `<path d="M${cx - 5} ${y} Q${cx - 2.5} ${y + 3.5} ${cx} ${y} Q${cx + 2.5} ${y + 3.5} ${cx + 5} ${y}" fill="none" stroke="${AN}" stroke-width="2.2" stroke-linecap="round"/>`;
+const avNose = (y = 63, c = AN, w = 3.4) => `<ellipse cx="50" cy="${y}" rx="${w}" ry="${w * .72}" fill="${c}"/>`;
+const avShade = (id, c1, c2) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+
+const ART = {
+  fox: g => `<path d="M20 44 L24 13 L44 31Z" fill="#FF8A3D"/><path d="M80 44 L76 13 L56 31Z" fill="#FF8A3D"/><path d="M25 35 L27 20 L37 30Z" fill="#3B2A4A"/><path d="M75 35 L73 20 L63 30Z" fill="#3B2A4A"/>
+    <path d="M16 50 Q18 28 50 28 Q82 28 84 50 Q82 74 50 86 Q18 74 16 50Z" fill="url(#${g})"/>
+    <path d="M24 58 Q38 58 50 72 Q62 58 76 58 Q70 80 50 86 Q30 80 24 58Z" fill="#FFF6EE"/>
+    ${avEyes(52, 13)}${avCheeks(62, 22)}${avNose(70, AN, 3.6)}${avCat(74)}`,
+  kitty: g => `<path d="M18 46 L22 16 L42 30Z" fill="#AFA7EE"/><path d="M82 46 L78 16 L58 30Z" fill="#AFA7EE"/><path d="M24 38 L25 24 L35 31Z" fill="#FFB3C9"/><path d="M76 38 L75 24 L65 31Z" fill="#FFB3C9"/>
+    <ellipse cx="50" cy="56" rx="34" ry="29" fill="url(#${g})"/>
+    <path d="M44 28 L46 38 M50 27 L50 38 M56 28 L54 38" stroke="#8F86E0" stroke-width="3" stroke-linecap="round"/>
+    ${avEyes(54, 13)}${avCheeks(64, 21)}<path d="M47.5 62 L52.5 62 L50 65Z" fill="#FF7FA6"/>${avCat(66)}
+    <path d="M14 60 L28 62 M14 67 L28 66 M86 60 L72 62 M86 67 L72 66" stroke="#8F86E0" stroke-width="1.8" stroke-linecap="round"/>`,
+  bunny: g => `<ellipse cx="36" cy="22" rx="9" ry="22" fill="#F3EEFF" transform="rotate(-10 36 22)"/><ellipse cx="64" cy="22" rx="9" ry="22" fill="#F3EEFF" transform="rotate(10 64 22)"/>
+    <ellipse cx="36" cy="24" rx="4.5" ry="15" fill="#FFB6CE" transform="rotate(-10 36 24)"/><ellipse cx="64" cy="24" rx="4.5" ry="15" fill="#FFB6CE" transform="rotate(10 64 24)"/>
+    <ellipse cx="50" cy="60" rx="31" ry="27" fill="url(#${g})"/>
+    ${avEyes(57, 12)}${avCheeks(67, 20)}<ellipse cx="50" cy="65" rx="3" ry="2.2" fill="#FF7FA6"/>${avCat(68.5)}
+    <rect x="47" y="72" width="6" height="5" rx="1.5" fill="#fff" stroke="#E4DDF5" stroke-width="1"/>`,
+  bear: g => `<circle cx="24" cy="30" r="11" fill="#A8743F"/><circle cx="76" cy="30" r="11" fill="#A8743F"/><circle cx="24" cy="30" r="5.5" fill="#E7B98A"/><circle cx="76" cy="30" r="5.5" fill="#E7B98A"/>
+    <circle cx="50" cy="56" r="33" fill="url(#${g})"/>
+    <ellipse cx="50" cy="68" rx="14" ry="11" fill="#F1D3B0"/>
+    ${avEyes(52, 14)}${avCheeks(64, 24)}${avNose(64, AN, 4)}${avSmile(70, 4)}`,
+  duckling: g => `<path d="M48 22 Q44 12 50 10 Q52 16 56 14 Q54 22 52 24Z" fill="#FFC21A"/>
+    <circle cx="50" cy="55" r="32" fill="url(#${g})"/>
+    ${avEyes(50, 13)}${avCheeks(60, 22, 50, '#FF9E6B')}
+    <path d="M36 62 Q50 56 64 62 Q60 72 50 72 Q40 72 36 62Z" fill="#FF8A3D"/><path d="M38 63 Q50 66 62 63" fill="none" stroke="#E86A1E" stroke-width="1.6"/>`,
+  frog: g => `<circle cx="32" cy="34" r="13" fill="#6CC95A"/><circle cx="68" cy="34" r="13" fill="#6CC95A"/>
+    <ellipse cx="50" cy="60" rx="36" ry="26" fill="url(#${g})"/>
+    <circle cx="32" cy="34" r="8" fill="#fff"/><circle cx="68" cy="34" r="8" fill="#fff"/>
+    ${avEyes(35, 18, .95)}${avCheeks(62, 24)}
+    <path d="M30 64 Q50 80 70 64" fill="none" stroke="${AN}" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="45" cy="54" r="1.4" fill="#3E8F30"/><circle cx="55" cy="54" r="1.4" fill="#3E8F30"/>`,
+  panda: g => `<circle cx="25" cy="29" r="11" fill="#2B2F45"/><circle cx="75" cy="29" r="11" fill="#2B2F45"/>
+    <circle cx="50" cy="56" r="33" fill="url(#${g})"/>
+    <ellipse cx="37" cy="54" rx="9" ry="11" fill="#2B2F45" transform="rotate(-25 37 54)"/><ellipse cx="63" cy="54" rx="9" ry="11" fill="#2B2F45" transform="rotate(25 63 54)"/>
+    <circle cx="38" cy="53" r="3.4" fill="#fff"/><circle cx="62" cy="53" r="3.4" fill="#fff"/><circle cx="38.8" cy="52.2" r="1.6" fill="${AN}"/><circle cx="62.8" cy="52.2" r="1.6" fill="${AN}"/>
+    ${avCheeks(67, 23)}${avNose(66, '#2B2F45', 3.6)}${avSmile(71, 3.6)}`,
+  penguin: g => `<circle cx="50" cy="55" r="34" fill="url(#${g})"/>
+    <path d="M50 40 Q38 28 26 40 Q18 56 26 72 Q36 86 50 86 Q64 86 74 72 Q82 56 74 40 Q62 28 50 40Z" fill="#F7FAFF"/>
+    ${avEyes(55, 12)}${avCheeks(65, 20)}
+    <path d="M44 63 L56 63 L50 71Z" fill="#FFA62B" stroke="#F08A1A" stroke-width="1.2" stroke-linejoin="round"/>`,
+  hamster: g => `<circle cx="27" cy="30" r="8" fill="#E89C4E"/><circle cx="73" cy="30" r="8" fill="#E89C4E"/><circle cx="27" cy="30" r="4" fill="#FFC2C9"/><circle cx="73" cy="30" r="4" fill="#FFC2C9"/>
+    <ellipse cx="50" cy="58" rx="36" ry="30" fill="url(#${g})"/>
+    <path d="M22 62 Q30 50 50 50 Q70 50 78 62 Q74 84 50 86 Q26 84 22 62Z" fill="#FFF4E4"/>
+    ${avEyes(52, 13)}<ellipse cx="27" cy="66" rx="9" ry="7" fill="#FFB0B8" opacity=".55"/><ellipse cx="73" cy="66" rx="9" ry="7" fill="#FFB0B8" opacity=".55"/>
+    <ellipse cx="50" cy="61" rx="2.8" ry="2" fill="#FF7FA6"/>${avCat(64)}`,
+  koala: g => `<circle cx="20" cy="38" r="15" fill="#9AA6B8"/><circle cx="80" cy="38" r="15" fill="#9AA6B8"/><circle cx="20" cy="38" r="9" fill="#E8EEF5"/><circle cx="80" cy="38" r="9" fill="#E8EEF5"/>
+    <circle cx="50" cy="57" r="31" fill="url(#${g})"/>
+    ${avEyes(52, 13)}${avCheeks(66, 22)}<ellipse cx="50" cy="63" rx="7" ry="9" fill="#3A3F58"/><ellipse cx="48" cy="60" rx="2" ry="3" fill="#fff" opacity=".35"/>${avSmile(75, 3)}`,
+  raccoon: g => `<path d="M20 44 L22 18 L40 30Z" fill="#6F7187"/><path d="M80 44 L78 18 L60 30Z" fill="#6F7187"/><path d="M24 38 L25 25 L33 31Z" fill="#2F3247"/><path d="M76 38 L75 25 L67 31Z" fill="#2F3247"/>
+    <path d="M16 54 Q18 30 50 30 Q82 30 84 54 Q80 78 50 86 Q20 78 16 54Z" fill="url(#${g})"/>
+    <path d="M18 52 Q34 42 50 50 Q66 42 82 52 Q76 64 64 62 Q56 58 50 60 Q44 58 36 62 Q24 64 18 52Z" fill="#2F3247"/>
+    <path d="M30 44 Q38 40 44 44 M56 44 Q62 40 70 44" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="37" cy="53" r="3.6" fill="#fff"/><circle cx="63" cy="53" r="3.6" fill="#fff"/><circle cx="37.8" cy="52.4" r="1.8" fill="${AN}"/><circle cx="63.8" cy="52.4" r="1.8" fill="${AN}"/>
+    <path d="M34 66 Q50 64 66 66 Q60 82 50 84 Q40 82 34 66Z" fill="#F3F1FA"/>${avNose(68, AN, 3.4)}${avSmile(73, 3.4)}`,
+  seal: g => `<ellipse cx="50" cy="58" rx="36" ry="30" fill="url(#${g})"/>
+    ${avEyes(52, 14)}${avCheeks(64, 24)}
+    <ellipse cx="44" cy="66" rx="7" ry="5.5" fill="#E9F1F8"/><ellipse cx="56" cy="66" rx="7" ry="5.5" fill="#E9F1F8"/>
+    ${avNose(62, AN, 3.2)}<circle cx="41" cy="66" r=".9" fill="#7D93AD"/><circle cx="44" cy="68" r=".9" fill="#7D93AD"/><circle cx="59" cy="66" r=".9" fill="#7D93AD"/><circle cx="56" cy="68" r=".9" fill="#7D93AD"/>
+    <path d="M30 66 L18 64 M30 69 L19 71 M70 66 L82 64 M70 69 L81 71" stroke="#7D93AD" stroke-width="1.5" stroke-linecap="round"/>`,
+  owl: g => `<path d="M22 36 L20 14 L38 28Z" fill="#7A5CC8"/><path d="M78 36 L80 14 L62 28Z" fill="#7A5CC8"/>
+    <ellipse cx="50" cy="56" rx="34" ry="31" fill="url(#${g})"/>
+    <circle cx="36" cy="52" r="12" fill="#F4EEFF"/><circle cx="64" cy="52" r="12" fill="#F4EEFF"/>
+    ${avEyes(52, 14, 1.1)}
+    <path d="M45 60 L55 60 L50 69Z" fill="#FFB02E" stroke="#F0961A" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M38 76 Q41 73 44 76 M47 78 Q50 75 53 78 M56 76 Q59 73 62 76" fill="none" stroke="#7A5CC8" stroke-width="1.8" stroke-linecap="round"/>`,
+  wolf: g => `<path d="M18 46 L20 12 L42 30Z" fill="#6E7EA0"/><path d="M82 46 L80 12 L58 30Z" fill="#6E7EA0"/><path d="M23 38 L24 21 L35 30Z" fill="#C8D2E6"/><path d="M77 38 L76 21 L65 30Z" fill="#C8D2E6"/>
+    <path d="M15 50 Q18 28 50 28 Q82 28 85 50 Q82 76 50 87 Q18 76 15 50Z" fill="url(#${g})"/>
+    <path d="M50 40 L44 52 Q38 56 34 62 Q40 82 50 86 Q60 82 66 62 Q62 56 56 52Z" fill="#EEF2FA"/>
+    ${avEyes(52, 14)}${avCheeks(64, 23)}${avNose(68, AN, 4)}${avSmile(73, 3.4)}`,
+  octopus: g => `${[18, 32, 46, 60, 74].map((x, i) => `<path d="M${x + 4} 66 Q${x - 2} 80 ${x + 4} 88 Q${x + 9} 92 ${x + 10} 86" fill="none" stroke="#C06BFF" stroke-width="7" stroke-linecap="round"/>`).join('')}
+    <path d="M16 62 Q14 20 50 18 Q86 20 84 62 Q84 72 50 72 Q16 72 16 62Z" fill="url(#${g})"/>
+    <circle cx="34" cy="32" r="3.4" fill="#E2B3FF"/><circle cx="62" cy="28" r="4.6" fill="#E2B3FF"/><circle cx="70" cy="40" r="2.6" fill="#E2B3FF"/>
+    ${avEyes(50, 13)}${avCheeks(60, 22)}${avSmile(61, 4.4)}`,
+  turtle: g => `<path d="M14 48 Q16 14 50 12 Q84 14 86 48 Q70 40 50 40 Q30 40 14 48Z" fill="#3E9E7C"/>
+    <path d="M38 18 L50 14 L62 18 L64 30 L50 36 L36 30Z M24 30 L36 30 L38 42 M76 30 L64 30 L62 42" fill="none" stroke="#2C7A5E" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="60" rx="31" ry="26" fill="url(#${g})"/>
+    ${avEyes(57, 13)}${avCheeks(67, 21)}${avSmile(68, 4.4)}`,
+  puffer: g => `${Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2, x1 = 50 + Math.cos(a) * 32, y1 = 54 + Math.sin(a) * 32, x2 = 50 + Math.cos(a) * 42, y2 = 54 + Math.sin(a) * 42; return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#F0A92B" stroke-width="4.5" stroke-linecap="round"/>`; }).join('')}
+    <circle cx="50" cy="54" r="34" fill="url(#${g})"/>
+    <path d="M22 62 Q50 92 78 62 Q74 86 50 88 Q26 86 22 62Z" fill="#FFF6DC"/>
+    <circle cx="38" cy="36" r="2.2" fill="#E59A1A"/><circle cx="50" cy="31" r="2.2" fill="#E59A1A"/><circle cx="62" cy="36" r="2.2" fill="#E59A1A"/>
+    ${avEyes(52, 14)}${avCheeks(62, 23)}<ellipse cx="50" cy="66" rx="4.5" ry="3.6" fill="#FF8FA8" stroke="${AN}" stroke-width="2"/>`,
+  dolphin: g => `<path d="M58 26 Q70 8 80 14 Q72 22 72 34Z" fill="#4A9BFF"/>
+    <path d="M14 58 Q14 26 50 24 Q82 24 86 54 Q86 66 76 70 Q60 80 40 80 Q14 78 14 58Z" fill="url(#${g})"/>
+    <path d="M20 66 Q46 60 78 70 Q62 82 40 82 Q24 80 20 66Z" fill="#EAF4FF"/>
+    ${avEyes(50, 13, 1, 46)}${avCheeks(60, 21, 46)}<path d="M60 66 Q72 66 84 62" fill="none" stroke="${AN}" stroke-width="2.4" stroke-linecap="round"/>`,
+  axolotl: g => `${[[-1, 0], [1, 0]].map(([s]) => [0, 1, 2].map(k => { const y = 36 + k * 12, x = 50 + s * 34; return `<path d="M${50 + s * 26} ${y + 6} Q${x + s * 4} ${y - 4} ${x + s * 14} ${y - 6}" fill="none" stroke="#FF5FA2" stroke-width="5.5" stroke-linecap="round"/><circle cx="${x + s * 14}" cy="${y - 6}" r="3.4" fill="#FF5FA2"/>`; }).join('')).join('')}
+    <ellipse cx="50" cy="56" rx="33" ry="28" fill="url(#${g})"/>
+    ${avEyes(52, 15)}${avCheeks(63, 23)}<path d="M38 64 Q50 72 62 64" fill="none" stroke="${AN}" stroke-width="2.4" stroke-linecap="round"/>`,
+  lion: g => `${Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2, x = 50 + Math.cos(a) * 34, y = 54 + Math.sin(a) * 34; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${i % 2 ? '#D9722B' : '#E88A33'}"/>`; }).join('')}
+    <circle cx="28" cy="30" r="7" fill="#F5B642"/><circle cx="72" cy="30" r="7" fill="#F5B642"/>
+    <circle cx="50" cy="56" r="28" fill="url(#${g})"/>
+    <ellipse cx="50" cy="67" rx="12" ry="9" fill="#FFE7B8"/>
+    ${avEyes(52, 12)}${avCheeks(62, 20)}${avNose(63, AN, 3.6)}${avCat(67)}`,
+  tiger: g => `<circle cx="25" cy="30" r="10" fill="#FF8C2E"/><circle cx="75" cy="30" r="10" fill="#FF8C2E"/><circle cx="25" cy="30" r="5" fill="#FFF1E2"/><circle cx="75" cy="30" r="5" fill="#FFF1E2"/>
+    <ellipse cx="50" cy="57" rx="35" ry="30" fill="url(#${g})"/>
+    <path d="M44 28 L47 38 M50 27 L50 40 M56 28 L53 38 M16 50 L26 52 M15 58 L25 58 M84 50 L74 52 M85 58 L75 58" stroke="#3B2A4A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 64 Q40 60 50 70 Q60 60 70 64 Q66 82 50 86 Q34 82 30 64Z" fill="#FFF6EE"/>
+    ${avEyes(53, 14)}${avCheeks(63, 24)}${avNose(68, AN, 3.6)}${avCat(72)}`,
+  shark: g => `<path d="M44 26 Q52 4 66 8 Q58 18 60 28Z" fill="#6F8CB4"/>
+    <path d="M12 58 Q12 26 50 24 Q88 26 88 58 Q86 82 50 84 Q14 82 12 58Z" fill="url(#${g})"/>
+    <path d="M18 64 Q50 56 82 64 Q78 84 50 85 Q22 84 18 64Z" fill="#F2F6FC"/>
+    <path d="M28 66 L32 72 L36 66 L40 72 L44 66 L48 72 L52 66 L56 72 L60 66 L64 72 L68 66 L72 72" fill="none" stroke="#C9D5E6" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M26 62 Q50 70 74 62" fill="none" stroke="${AN}" stroke-width="2.6" stroke-linecap="round"/>
+    ${avEyes(48, 15)}${avCheeks(57, 25)}<path d="M80 46 L84 44 M80 50 L85 50 M80 54 L84 56" stroke="#6F8CB4" stroke-width="1.8" stroke-linecap="round"/>`,
+  unicorn: g => `<path d="M24 52 Q14 30 30 20 Q26 34 36 38Z" fill="#FF9AD5"/><path d="M28 56 Q16 44 22 30 Q28 44 38 44Z" fill="#9AD8FF"/>
+    <path d="M22 40 L26 18 L40 32Z" fill="#F6F0FF"/><path d="M78 40 L74 18 L60 32Z" fill="#F6F0FF"/>
+    <ellipse cx="50" cy="58" rx="32" ry="29" fill="url(#${g})"/>
+    <path d="M44 32 L50 4 L56 32Z" fill="#FFD34D"/><path d="M45.5 26 L54.5 23 M46.5 19 L53.5 16 M47.5 12 L52.5 10" stroke="#F0A92B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M36 30 Q50 26 64 32 Q58 36 50 34 Q42 36 36 30Z" fill="#C79BFF"/>
+    ${avEyes(55, 13)}${avCheeks(65, 21)}${avSmile(67, 4)}`,
+  dragon: g => `<path d="M30 30 Q22 12 30 6 Q30 18 40 26Z" fill="#FFB648"/><path d="M70 30 Q78 12 70 6 Q70 18 60 26Z" fill="#FFB648"/>
+    <path d="M16 46 L8 36 L22 38Z M84 46 L92 36 L78 38Z" fill="#2FA88A"/>
+    <ellipse cx="50" cy="56" rx="35" ry="30" fill="url(#${g})"/>
+    <path d="M44 28 L50 20 L56 28Z" fill="#FFB648"/>
+    <ellipse cx="50" cy="70" rx="18" ry="12" fill="#B8F0DD"/>
+    ${avEyes(50, 14)}${avCheeks(60, 24)}<circle cx="45" cy="66" r="1.8" fill="${AN}"/><circle cx="55" cy="66" r="1.8" fill="${AN}"/>${avSmile(72, 5)}`
+};
+const HEAD = {
+  fox: ['#FFA45C', '#FF7A2E'], kitty: ['#C9C2FF', '#ABA1F2'], bunny: ['#FFFFFF', '#EEE8FB'], bear: ['#C58A4E', '#A0693A'], duckling: ['#FFE27A', '#FFC93C'],
+  frog: ['#9BE07F', '#6CC95A'], panda: ['#FFFFFF', '#EEF0F6'], penguin: ['#33497F', '#22345F'], hamster: ['#F6BE7C', '#E89C4E'], koala: ['#BCC5D3', '#9AA6B8'],
+  raccoon: ['#A3A5B8', '#82849A'], seal: ['#C9D8E8', '#A9BDD3'], owl: ['#A889F0', '#7F62D6'], wolf: ['#94A3C2', '#7385A8'], octopus: ['#D49AFF', '#B56BFA'],
+  turtle: ['#A8E293', '#7FCB6C'], puffer: ['#FFD666', '#FFB938'], dolphin: ['#8CC6FF', '#5CA8FF'], axolotl: ['#FFC6D9', '#FF9EBE'], lion: ['#FFD27A', '#F5B642'],
+  tiger: ['#FFB25C', '#FF8C2E'], shark: ['#A9BFDA', '#8AA5C8'], unicorn: ['#FFFFFF', '#F1E8FF'], dragon: ['#6BDBB7', '#3EBF97']
+};
+function avatarSVG(id) {
+  const a = AVS[id] ? id : 'fox', k = 'a' + (++avN), bg = AVS[a].bg, h = HEAD[a];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${avShade(k + 'b', bg[0], bg[1])}${avShade(k + 'h', h[0], h[1])}</defs><rect width="100" height="100" fill="url(#${k}b)"/>${ART[a](k + 'h')}</svg>`;
+}
 function avatar(id, size = 40, dot = '') {
-  let h = 0; for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const dc = dot === 'focus' ? '#3D7FF0' : dot === 'active' ? '#22C55E' : dot === 'idle' ? '#CBD5E1' : '';
-  return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.55)}px;background:${AV_BG[h % AV_BG.length]}">${AV[id] || '🐳'}${dc ? `<span class="dot" style="background:${dc}"></span>` : ''}</span>`;
+  return `<span class="av" style="width:${size}px;height:${size}px"><span class="avi" style="border-radius:${Math.round(size * .3)}px">${avatarSVG(id)}</span>${dc ? `<span class="dot" style="background:${dc}"></span>` : ''}</span>`;
+}
+
+/* ---- ikonlar: jeton, alev, kalkan ---- */
+let icN = 0;
+function coinIco(size = 18) {
+  const k = 'c' + (++icN);
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".55" stop-color="#FFC21A"/><stop offset="1" stop-color="#F29A0E"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="#E8890C"/><circle cx="12" cy="11.3" r="10.3" fill="url(#${k})"/><circle cx="12" cy="11.3" r="7.6" fill="none" stroke="#F7B21E" stroke-width="1.4"/><path d="M7.6 10.6 Q9.4 8.6 12 11 Q14.6 8.6 16.4 10.6 Q14.2 10.8 13 12.6 L12.8 15.2 L11.2 15.2 L11 12.6 Q9.8 10.8 7.6 10.6Z" fill="#E08A00"/><path d="M5.5 7.5 Q8 3.8 12.5 3.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></svg>`;
+}
+function flameIco(state = 'lit', size = 18) {
+  const k = 'f' + (++icN);
+  const c = state === 'lit' ? ['#FF4D1A', '#FF8A1F', '#FFD43B', '#FFF6C2'] : state === 'risk' ? ['#E9A27E', '#F2C29C', '#F8DDB8', '#FFF4E2'] : ['#B9C3D6', '#CDD5E3', '#E2E7F0', '#F2F5FA'];
+  return `<svg class="ico fico ${state}" width="${size}" height="${size}" viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>
+    <g class="fl-o"><path d="M12 1.5 C14 7 20.5 9.5 20.5 17 C20.5 22.6 16.6 26.5 12 26.5 C7.4 26.5 3.5 22.6 3.5 17 C3.5 13 6 11 7 7.5 C8.6 10.2 9.4 11 10.4 11.6 C10.8 8 10.6 4.6 12 1.5Z" fill="url(#${k})"/></g>
+    <g class="fl-i"><path d="M12 11 C13.4 14.4 16.5 15.8 16.5 19.8 C16.5 22.8 14.4 25 12 25 C9.6 25 7.5 22.8 7.5 19.8 C7.5 16.8 10.2 15.2 12 11Z" fill="${c[2]}"/><ellipse cx="12" cy="21.6" rx="2.2" ry="2.8" fill="${c[3]}"/></g>
+    ${state === 'risk' ? '<path class="fl-s" d="M14 4 Q16 2 15 0" fill="none" stroke="#C9CFDB" stroke-width="1.2" stroke-linecap="round"/>' : ''}</svg>`.replace(/\n\s*/g, '');
+}
+function shieldIco(size = 18) {
+  const k = 's' + (++icN);
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 26" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC0FF"/><stop offset="1" stop-color="#3D7FF0"/></linearGradient></defs><path d="M12 1 L22 4.6 V12 C22 18.4 17.6 23 12 25 C6.4 23 2 18.4 2 12 V4.6Z" fill="#2F67D8"/><path d="M12 2.6 L20.4 5.7 V12 C20.4 17.4 16.8 21.4 12 23.2 C7.2 21.4 3.6 17.4 3.6 12 V5.7Z" fill="url(#${k})"/><path d="M6.5 13.2 Q9.2 10.8 12 13.2 T17.5 13.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6.5 17 Q9.2 14.6 12 17 T17.5 17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>`;
+}
+function clockIco(size = 18) { return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9.5" fill="#E6F2FF" stroke="#5AB0FF" stroke-width="2.4"/><path d="M12 8 V13 L15.5 15" fill="none" stroke="#2F67D8" stroke-width="2.4" stroke-linecap="round"/><rect x="9.5" y="1" width="5" height="2.6" rx="1.2" fill="#5AB0FF"/></svg>`; }
+function checkIco(size = 18) { return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="7" fill="#22C55E"/><path d="M7 12.5 L10.5 16 L17 8.8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+/* Seri durumu: bugün dalış yaptıysan yanar, dün yaptıysan sönmek üzere, daha eskiyse söner */
+function streakInfo(p) {
+  const t = today(), last = p && p.last_seal_date, n = (p && p.streak) || 0;
+  if (!last || !n) return { state: 'out', n: 0 };
+  if (last === t) return { state: 'lit', n };
+  if (last === addDays(t, -1)) return { state: 'risk', n };
+  if (last === addDays(t, -2) && (S.wallet && S.wallet.shields > 0)) return { state: 'risk', n };
+  return { state: 'out', n: 0 };
 }
 
 /* =====================================================================
@@ -556,8 +768,11 @@ function renderHome() {
   if (!S.me) return;
   $('greet').textContent = greet();
   $('me-name').textContent = S.me.display_name || S.me.username;
-  $('chip-streak').textContent = '🔥 ' + (S.me.streak || 0);
-  $('chip-coins').textContent = '🪙 ' + (S.wallet.coins || 0);
+  const sk = streakInfo(S.me);
+  $('chip-streak').innerHTML = flameIco(sk.state, 19) + ' ' + sk.n;
+  $('chip-streak').className = 'chip ' + sk.state;
+  $('chip-streak').title = sk.state === 'risk' ? 'Serin sönmek üzere! Bugün bir dalış yap.' : sk.state === 'lit' ? 'Bugünkü dalışını yaptın, serin yanıyor.' : 'Bir dalışla yeni seri başlat.';
+  $('chip-coins').innerHTML = coinIco(18) + ' ' + (S.wallet.coins || 0);
   $('st-today').textContent = dur(todaySec());
   $('st-week').textContent = dur(weekSec());
   const st = stageOf(S.me.total_seconds);
@@ -691,7 +906,7 @@ function sceneHTML(sc) {
       <div class="hero-u jump"><div class="floaty">${ubaSVG({ eyes: 'proud', acc })}</div></div>${drops}
       <svg class="wave" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 V70 H0Z" fill="#3D7FF0" opacity=".55"/><path d="M0 42 Q50 24 100 42 T200 42 T300 42 T400 42 V70 H0Z" fill="#2A5FCF"/></svg>`,
       ttl: t, sub: sc.taskTitle ? '“' + esc(sc.taskTitle) + '” için odaklandın.' : 'Uba seninle gurur duyuyor.',
-      cards: card('Süre', '⏱️ ' + countEl(sc.secs, 'dur'), '#5AB0FF') + card('Jeton', '🪙 +' + countEl(sc.coins), '#FFD43B') + card('Seri', '🔥 ' + countEl(sc.streak), '#FF9F1C'),
+      cards: card('Süre', clockIco(22) + ' ' + countEl(sc.secs, 'dur'), '#5AB0FF') + card('Jeton', coinIco(22) + ' +' + countEl(sc.coins), '#FFD43B') + card('Seri', flameIco('lit', 22) + ' ' + countEl(sc.streak), '#FF9F1C'),
       btn: 'DEVAM' };
   }
   if (sc.kind === 'streak') {
@@ -730,7 +945,7 @@ function sceneHTML(sc) {
   if (sc.kind === 'day') {
     return { stage: `${burst('6%', '6%', '#7EE081', 0.4)}${burst('76%', '12%', '#FFD43B', 0.7)}<div class="hero-u" style="animation:pop .6s both"><div class="floaty">${ubaSVG({ eyes: 'proud', acc })}</div></div>`,
       ttl: 'Günün planı tamam!', sub: 'Bütün görevleri bitirdin. Uba fıskiyesiyle kutluyor.',
-      cards: card('Görev', '✅ ' + countEl(sc.n), '#7EE081') + card('Süre', countEl(sc.secs, 'dur'), '#5AB0FF') + card('Başarı', '%' + countEl(100), '#FFD43B'),
+      cards: card('Görev', checkIco(22) + ' ' + countEl(sc.n), '#7EE081') + card('Süre', countEl(sc.secs, 'dur'), '#5AB0FF') + card('Başarı', '%' + countEl(100), '#FFD43B'),
       btn: 'YARIN GÖRÜŞÜRÜZ', confetti: 50 };
   }
 }
@@ -1114,7 +1329,7 @@ function openMember(uid) {
     <div class="h1" style="margin-top:8px">${esc(p.display_name)}</div><div class="mut small">@${esc(p.username)} · ${ST_TXT[statusOf(uid)]}</div>
     ${p.bio ? `<p style="margin-top:10px;font-size:14px">${esc(p.bio)}</p>` : ''}</div>
     <div class="stats"><div class="card stat"><small>Bu hafta</small><b>${dur(me ? weekSec() : s.week_sec)}</b></div><div class="card stat"><small>Uba</small><b>${st.cur.name}</b></div></div>
-    <div class="stats"><div class="card stat"><small>Seri</small><b>🔥 ${p.streak || 0} gün</b></div><div class="card stat"><small>Toplam</small><b>${dur(p.total_seconds)}</b></div></div>
+    <div class="stats"><div class="card stat"><small>Seri</small><b>${flameIco(p.streak ? 'lit' : 'out', 20)} ${p.streak || 0} gün</b></div><div class="card stat"><small>Toplam</small><b>${dur(p.total_seconds)}</b></div></div>
     ${me ? '' : '<div class="row" style="margin-top:16px"><button class="btn btn-ghost" id="mb-report">Şikâyet et</button><button class="btn btn-bad" id="mb-block">Engelle</button></div>'}`);
   if (me) return;
   el.querySelector('#mb-report').onclick = () => reportUser(p);
@@ -1164,7 +1379,7 @@ async function loadUba() {
     c.from('books').select('*').eq('user_id', S.uid).order('created_at', { ascending: false }),
     c.from('user_blocks').select('blocked_id,profiles:blocked_id(username,display_name)').eq('blocker_id', S.uid)
   ]);
-  U.shop = sh.data || []; U.avatars = (ac.data || []).filter(a => AV[a.id]); U.ownedAv = (oa.data || []).map(x => x.avatar_id);
+  U.shop = sh.data || []; U.avatars = (ac.data || []).filter(a => AVS[a.id]); U.ownedAv = (oa.data || []).map(x => x.avatar_id);
   U.logs90 = lg.data || []; U.exams = ((ud.data && ud.data.exams) || []).filter(x => x && x.category);
   U.books = bk.data || []; U.blocked = bl.data || [];
   U.loaded = true;
@@ -1173,8 +1388,8 @@ function renderUbaHero() {
   const st = stageOf(S.me.total_seconds);
   let pct = 100, lab = 'En yüksek evredesin!';
   if (st.next) { pct = Math.max(2, Math.min(100, (st.h - st.cur.h) / (st.next.h - st.cur.h) * 100)); lab = Math.ceil(st.next.h - st.h) + ' saat sonra ' + st.next.name; }
-  $('u-coins').textContent = '🪙 ' + (S.wallet.coins || 0);
-  $('u-shield').textContent = '🛡️ ' + (S.wallet.shields || 0);
+  $('u-coins').innerHTML = coinIco(18) + ' ' + (S.wallet.coins || 0);
+  $('u-shield').innerHTML = shieldIco(18) + ' ' + (S.wallet.shields || 0);
   $('u-hero').innerHTML = `<div class="hero"><div class="u">${ubaSVG({ eyes: 'open', acc: S.me.uba_accessory, gold: st.cur.id === 'efsane' })}</div>
     <div class="nm">${st.cur.name} Uba</div><div class="sm">Toplam ${dur(S.me.total_seconds)} odak · ${lab}</div>
     <div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div>
@@ -1196,18 +1411,18 @@ function shopHTML() {
   const acc = U.shop.filter(x => x.kind === 'accessory'), oc = U.shop.filter(x => x.kind === 'ocean');
   const cell = (x, pv) => {
     const own = S.owned.includes(x.id), on = x.kind === 'accessory' && S.me.uba_accessory === x.id;
-    return `<button class="item${on ? ' on' : ''}" data-item="${x.id}"><span class="pv">${pv}</span><b>${ITEM_NAMES[x.id] || x.id}</b>${on ? '<small class="ok">Takılı</small>' : own ? `<small class="ok">${x.kind === 'ocean' ? 'Okyanusta' : 'Sende'}</small>` : x.price ? `<small class="pr">🪙 ${x.price}</small>` : '<small class="ok">Hediye 💙</small>'}</button>`;
+    return `<button class="item${on ? ' on' : ''}" data-item="${x.id}"><span class="pv">${pv}</span><b>${ITEM_NAMES[x.id] || x.id}</b>${on ? '<small class="ok">Takılı</small>' : own ? `<small class="ok">${x.kind === 'ocean' ? 'Okyanusta' : 'Sende'}</small>` : x.price ? `<small class="pr">${coinIco(13)} ${x.price}</small>` : '<small class="ok">Hediye 💙</small>'}</button>`;
   };
   const w = S.wallet;
   return `
   <div class="sec"><div class="h2">Uba aksesuarları</div><div class="grid3">${acc.map(x => cell(x, `<span style="width:66px;display:block">${ubaSVG({ eyes: 'open', acc: x.id, spout: false })}</span>`)).join('')}</div></div>
   <div class="sec"><div class="h2">Okyanus süsleri</div><div class="grid3">${oc.map(x => cell(x, DECO[x.id] ? DECO[x.id].svg : '')).join('')}</div></div>
-  <div class="sec"><div class="h2">Seri kalkanı</div><div class="card row" style="gap:12px"><span style="font-size:34px">🛡️</span>
+  <div class="sec"><div class="h2">Seri kalkanı</div><div class="card row" style="gap:12px">${shieldIco(40)}
     <div style="flex:1"><b>Elinde ${w.shields || 0} kalkan</b><p class="small mut">Bir gün dalış yapamazsan serini otomatik korur. Ayda en fazla 2 tane alınır.</p></div>
-    <button class="btn btn-soft" id="buy-shield" style="width:auto;padding:0 14px;height:44px;font-size:13.5px">🪙 60</button></div></div>
+    <button class="btn btn-soft" id="buy-shield" style="width:auto;padding:0 14px;height:44px;font-size:13.5px">${coinIco(17)} 60</button></div></div>
   <div class="sec"><div class="h2">Avatarlar</div><div class="grid4">${U.avatars.map(a => {
     const own = U.ownedAv.includes(a.id), on = S.me.avatar === a.id;
-    return `<button class="item${on ? ' on' : ''}" data-av="${a.id}" style="padding:8px 4px">${avatar(a.id, 46)}${on ? '<small class="ok">Seçili</small>' : own ? '<small class="ok">Sende</small>' : a.price ? `<small class="pr">🪙 ${a.price}</small>` : '<small class="ok">Ücretsiz</small>'}</button>`;
+    return `<button class="item${on ? ' on' : ''}" data-av="${a.id}" style="padding:8px 4px">${avatar(a.id, 46)}${on ? '<small class="ok">Seçili</small>' : own ? '<small class="ok">Sende</small>' : a.price ? `<small class="pr">${coinIco(13)} ${a.price}</small>` : '<small class="ok">Ücretsiz</small>'}</button>`;
   }).join('')}</div></div>
   <p class="small mut" style="margin:14px 4px 0">Her 10 dakikalık dalış 1 Uba Jetonu kazandırır.</p>`;
 }
@@ -1219,7 +1434,7 @@ $('u-body').addEventListener('click', async e => {
 });
 function confirmBuy(title, price, pv, run) {
   const el = sheet('', `<div style="text-align:center"><div style="width:120px;margin:0 auto">${pv}</div><div class="h2" style="margin-top:6px">${esc(title)}</div>
-    <p class="mut small" style="margin-top:2px">Fiyat: 🪙 ${price} · Bakiyen: 🪙 ${S.wallet.coins || 0}</p></div>
+    <p class="mut small" style="margin-top:2px">Fiyat: ${coinIco(15)} ${price} · Bakiyen: ${coinIco(15)} ${S.wallet.coins || 0}</p></div>
     <div class="row" style="margin-top:16px"><button class="btn btn-ghost" id="cb-no">Vazgeç</button><button class="btn btn-pri" id="cb-yes"${(S.wallet.coins || 0) < price ? ' disabled' : ''}>Satın al</button></div>
     ${(S.wallet.coins || 0) < price ? `<p class="note" style="text-align:center;margin-top:10px">${price - (S.wallet.coins || 0)} jeton daha lazım, yaklaşık ${Math.ceil((price - (S.wallet.coins || 0)) * 10 / 60)} saatlik dalış.</p>` : ''}`);
   el.querySelector('#cb-no').onclick = closeSheet;
@@ -1270,7 +1485,7 @@ async function avTap(id) {
   });
 }
 function buyShield() {
-  confirmBuy('Seri kalkanı', 60, '<div style="font-size:72px;text-align:center">🛡️</div>', async () => {
+  confirmBuy('Seri kalkanı', 60, '<div style="text-align:center">' + shieldIco(84) + '</div>', async () => {
     const r = await S.c.rpc('buy_shield');
     if (r.error) { toast(sbMsg(r.error), 'bad'); closeSheet(); return; }
     closeSheet(); await refresh(); renderUba(); toast('Kalkan alındı. Serin güvende!', 'ok');
@@ -1292,7 +1507,7 @@ function devHTML() {
   const showExams = S.me.purpose === 'sinav' || U.exams.length;
   return `
   <div class="stats"><div class="card stat"><small>Bu hafta</small><b>${dur(thisW)}</b></div><div class="card stat"><small>Geçen hafta bu güne kadar ${dur(lastW)}</small><b style="color:${diff >= 0 ? 'var(--ok)' : 'var(--mut)'}">${diff >= 0 ? '+' : '−'}${dur(Math.abs(diff))}</b></div></div>
-  <div class="stats"><div class="card stat"><small>Günlük ortalama</small><b>${dur(thisW / Math.max(1, daysPassed))}</b></div><div class="card stat"><small>Seri</small><b>🔥 ${S.me.streak || 0} gün</b></div></div>
+  <div class="stats"><div class="card stat"><small>Günlük ortalama</small><b>${dur(thisW / Math.max(1, daysPassed))}</b></div><div class="card stat"><small>Seri</small><b>${flameIco(streakInfo(S.me).state, 20)} ${streakInfo(S.me).n} gün</b></div></div>
   <div class="sec card"><div class="h2">Bu hafta, gün gün</div><svg class="chart" id="ch-week" viewBox="0 0 340 170"></svg></div>
   <div class="sec card"><div class="row"><div class="h2">Son 13 hafta</div><span class="sp"></span><span class="small mut">Her kare bir gün</span></div><div class="hm" id="hm" style="margin-top:10px"></div>
     <div class="row small mut" style="margin-top:8px;gap:6px;justify-content:flex-end">Az <i style="width:12px;height:12px;border-radius:3px;background:#E6EEFC;display:inline-block"></i><i style="width:12px;height:12px;border-radius:3px;background:#BFD8FF;display:inline-block"></i><i style="width:12px;height:12px;border-radius:3px;background:#7FB0FF;display:inline-block"></i><i style="width:12px;height:12px;border-radius:3px;background:#3D7FF0;display:inline-block"></i> Çok</div></div>
@@ -1702,7 +1917,7 @@ async function authSubmit(mode) {
       const chk = await S.c.rpc('username_available', { p_username: user });
       if (chk.error) throw chk.error;
       if (chk.data === false) throw new Error('Bu kullanıcı adı alınmış.');
-      const r = await S.c.auth.signUp({ email, password: pw, options: { data: { username: user, display_name: name, avatar: 'eagle' } } });
+      const r = await S.c.auth.signUp({ email, password: pw, options: { data: { username: user, display_name: name, avatar: 'fox' } } });
       if (r.error) throw r.error;
       if (!r.data.session) { toast('Kayıt alındı. E-postana gelen bağlantıyla hesabını onayla, sonra giriş yap.', 'ok'); showAuth('login'); return; }
       S.uid = r.data.user.id;
