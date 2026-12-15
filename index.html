@@ -530,7 +530,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">Özel Arkadaş Odaları</h2>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Kapalı devre çalışma grupları ve anlık dürtme</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Kapalı devre çalışma grupları ve haftalık sıralama</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="open-join-room-modal" type="button"
@@ -2697,10 +2697,7 @@
                       ` : (LIVE_MODE && (state.roomPresence || {})[mem.id] === 'active') ? `
                         <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[11px] font-black shrink-0">Aktif</span>
                       ` : `
-                        <button type="button" data-nudge-user="${mem.id}"
-                          class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[11px] font-black shrink-0">
-                          Dürt
-                        </button>
+                        <span class="text-[10px] font-bold text-slate-400 shrink-0">Şu an çevrimdışı</span>
                       `}
                     </div>
                   `;
@@ -2723,25 +2720,11 @@
           });
         });
 
-        roomsEl.querySelectorAll('[data-nudge-user]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const u = getUserById(btn.dataset.nudgeUser);
-            if (!u) return;
-            if (LIVE_MODE) {
-              const r = await SB.client.rpc('send_nudge', { p_to: u.id });
-              if (r.error) { showToast(sbMsg(r.error), 'error'); return; }
-              showToast(u.displayName + ' dürtüldü: "Masaya geç!"', 'success');
-              return;
-            }
-            triggerBrowserNotification('Sebat Arenası Dürtmesi', `@${u.username} (${u.displayName}) kullanıcısına "Masaya geç!" dürtüsü gönderildi!`);
-          });
-        });
-
         roomsEl.querySelectorAll('[data-leave-room]').forEach(btn => {
           btn.addEventListener('click', () => {
             const rId = btn.dataset.leaveRoom;
             openModal('Odadan Çıkış Onayı', `
-              <p class="text-xs text-slate-600 dark:text-slate-300 mb-4">Bu gruptan çıkmayı onaylıyor musunuz? Grup sohbeti ve dürtme akışından ayrılacaksınız.</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mb-4">Bu gruptan çıkmayı onaylıyor musunuz? Grubun haftalık sıralamasından ayrılacaksınız.</p>
               <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Vazgeç</button>
                 <button type="button" id="confirm-leave-room-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-black">Evet, Odadan Çık</button>
@@ -4908,7 +4891,7 @@
       function sbOpenBlock(u) {
         openModal('Engelle: @' + feedEsc(u.username), `
           <div class="space-y-3">
-            <p class="text-xs text-slate-600 dark:text-slate-300">Engellediğin kişi seninle düello yapamaz, seni dürtemez; birbirinizi listelerde ve akışta görmezsiniz. Engeli Hesap menüsünden kaldırabilirsin.</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Engellediğin kişi seninle düello yapamaz, seninle iletişim kuramaz; birbirinizi listelerde ve akışta görmezsiniz. Engeli Hesap menüsünden kaldırabilirsin.</p>
             <button id="bl-ok" type="button" class="w-full py-3 rounded-2xl bg-rose-600 text-white font-black text-xs">EVET, ENGELLE</button>
           </div>`);
         document.getElementById('bl-ok').onclick = async () => {
@@ -5219,7 +5202,7 @@
             const seenKey = 'SEBAT_NUDGE_SEEN_' + uid;
             const seen = Number(localStorage.getItem(seenKey) || 0);
             const fresh = (ng.data || []).filter(n => !hidden.has(n.from_id) && Date.parse(n.created_at) > seen);
-            if (fresh.length && seen) fresh.forEach(n => { const w = state.warriors.find(x => x.id === n.from_id); showToast((w ? w.displayName : 'Bir arkadaşın') + ' seni dürttü: Masaya geç!', 'info'); });
+            // dürtme kaldırıldı (v1)
             if ((ng.data || []).length) localStorage.setItem(seenKey, String(Date.parse(ng.data[0].created_at)));
             else if (!seen) localStorage.setItem(seenKey, String(Date.now()));
           } catch (_) {}
