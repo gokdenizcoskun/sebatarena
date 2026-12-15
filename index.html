@@ -470,12 +470,45 @@ function sheet(title, html, onClose) {
   const v = document.createElement('div');
   v.className = 'veil'; v.id = 'veil';
   v.innerHTML = '<div class="sheet" role="dialog" aria-label="' + esc(title) + '"><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + html + '</div>';
-  v.addEventListener('click', e => { if (e.target === v) { closeSheet(); if (onClose) onClose(); } });
+  const sh = v.querySelector('.sheet');
+  const dismiss = () => { slideAway(v, sh); if (onClose) onClose(); };
+  v.addEventListener('click', e => { if (e.target === v) dismiss(); });
+  // Aşağı kaydırınca kapanır: tutamaçtan ya da sayfa en üstteyken her yerden
+  let y0 = 0, t0 = 0, dy = 0, drag = false, can = false;
+  sh.addEventListener('touchstart', e => {
+    const fromGrab = e.target.closest('.grab, h3');
+    can = fromGrab || (sh.scrollTop <= 0 && !e.target.closest('input, textarea, select'));
+    y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false;
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (!can) return;
+    dy = e.touches[0].clientY - y0;
+    if (!drag && dy > 8 && (sh.scrollTop <= 0 || e.target.closest('.grab, h3'))) { drag = true; sh.style.transition = 'none'; }
+    if (!drag) return;
+    e.preventDefault();
+    const d = Math.max(0, dy);
+    sh.style.transform = 'translateY(' + d + 'px)';
+    v.style.background = 'rgba(14,22,50,' + (0.45 * Math.max(0, 1 - d / sh.offsetHeight)).toFixed(3) + ')';
+  }, { passive: false });
+  sh.addEventListener('touchend', () => {
+    if (!drag) return;
+    drag = false;
+    const fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+    if (dy > Math.min(140, sh.offsetHeight * 0.3) || (fast && dy > 40)) dismiss();
+    else { sh.style.transition = 'transform .22s cubic-bezier(.2,.9,.3,1)'; sh.style.transform = ''; v.style.background = ''; }
+  });
   document.body.appendChild(v);
   document.documentElement.classList.add('locked');
-  return v.querySelector('.sheet');
+  return sh;
 }
-function closeSheet() { const v = $('veil'); if (v) v.remove(); document.documentElement.classList.remove('locked'); }
+function slideAway(v, sh) {
+  if (v.dataset.closing) return;
+  v.dataset.closing = '1'; v.id = '';
+  sh.style.transition = 'transform .2s ease-in'; sh.style.transform = 'translateY(100%)';
+  v.style.transition = 'background .2s'; v.style.background = 'rgba(14,22,50,0)';
+  setTimeout(() => { v.remove(); if (!$('veil')) document.documentElement.classList.remove('locked'); }, 200);
+}
+function closeSheet() { const v = $('veil'); if (v) v.remove(); document.querySelectorAll('.veil[data-closing]').forEach(x => x.remove()); document.documentElement.classList.remove('locked'); }
 const ls = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
@@ -699,6 +732,136 @@ const HEAD = {
   turtle: ['#A8E293', '#7FCB6C'], puffer: ['#FFD666', '#FFB938'], dolphin: ['#8CC6FF', '#5CA8FF'], axolotl: ['#FFC6D9', '#FF9EBE'], lion: ['#FFD27A', '#F5B642'],
   tiger: ['#FFB25C', '#FF8C2E'], shark: ['#A9BFDA', '#8AA5C8'], unicorn: ['#FFFFFF', '#F1E8FF'], dragon: ['#6BDBB7', '#3EBF97']
 };
+/* ---- karakter avatarlar (insan ve fantastik), aynı yüz dili ---- */
+const SK = { a: ['#FFE3CF', '#F7CDB0'], b: ['#F6CDA6', '#E9B486'], c: ['#E2A87C', '#CF9064'], d: ['#B97A52', '#A0653F'], e: ['#8A5638', '#74452B'] };
+Object.assign(AVS, {
+  skater:    { name: 'Kaykaycı',    bg: ['#FFE7DB', '#FFC9B0'], ch: 1 },
+  artist:    { name: 'Sanatçı',     bg: ['#FFF0D9', '#FFDDA8'], ch: 1 },
+  coder:     { name: 'Kodcu',       bg: ['#E1F5EA', '#BFE9D2'], ch: 1 },
+  surfer:    { name: 'Sörfçü',      bg: ['#D8F3FF', '#A9E2FF'], ch: 1 },
+  gamer:     { name: 'Oyuncu',      bg: ['#EAE4FF', '#CFC2FF'], ch: 1 },
+  ninja:     { name: 'Ninja',       bg: ['#FFE1E4', '#FFC0C7'], ch: 1 },
+  pirate:    { name: 'Korsan',      bg: ['#FFF2D6', '#FFE0A0'], ch: 1 },
+  astronaut: { name: 'Astronot',    bg: ['#2C3E7A', '#18245A'], ch: 1 },
+  mermaid:   { name: 'Denizkızı',   bg: ['#DDF6FF', '#B5E7F7'], ch: 1 },
+  fairy:     { name: 'Peri',        bg: ['#FFE6F6', '#F6C8EC'], ch: 1 },
+  robot:     { name: 'Robot',       bg: ['#E2ECF8', '#C5D6EE'], ch: 1 },
+  diver:     { name: 'Dalgıç',      bg: ['#CDEBFF', '#8FCBFF'], ch: 1 },
+  witch:     { name: 'Cadı',        bg: ['#EFE6FF', '#D6C3FF'], ch: 1 },
+  popstar:   { name: 'Pop yıldızı', bg: ['#FFE3F1', '#FFC2E0'], ch: 1 },
+  knight:    { name: 'Şövalye',     bg: ['#E6ECF5', '#CBD6E6'], ch: 1 },
+  captain:   { name: 'Kaptan',      bg: ['#DCEBFF', '#B9D4FF'], ch: 1 },
+  princess:  { name: 'Prenses',     bg: ['#FDE8FF', '#F2CBFF'], ch: 1 },
+  wizard:    { name: 'Büyücü',      bg: ['#E3E6FF', '#C4CBFF'], ch: 1 }
+});
+Object.assign(HEAD, { skater: SK.d, artist: SK.e, coder: SK.c, surfer: SK.c, gamer: SK.b, ninja: SK.b, pirate: SK.c, astronaut: SK.a, mermaid: SK.a,
+  fairy: SK.b, robot: ['#DCE5F2', '#B7C5DA'], diver: SK.b, witch: SK.d, popstar: SK.b, knight: SK.a, captain: SK.a, princess: SK.c, wizard: SK.a });
+const hd = (g, ears = 1, y = 58) => (ears ? `<circle cx="25.5" cy="${y + 2}" r="5" fill="url(#${g})"/><circle cx="74.5" cy="${y + 2}" r="5" fill="url(#${g})"/>` : '') + `<ellipse cx="50" cy="${y}" rx="25" ry="26" fill="url(#${g})"/>`;
+const fc = (y = 59, opt = {}) => avEyes(y, 10, .9) + (opt.noCheek ? '' : avCheeks(y + 8, 16)) + (opt.noMouth ? '' : avSmile(y + 9, 4));
+Object.assign(ART, {
+  skater: g => `${hd(g)}
+    <path d="M24 50 Q24 26 50 25 Q76 26 76 50 Q64 44 50 44 Q36 44 24 50Z" fill="#FF5A4E"/>
+    <path d="M70 46 Q84 44 90 50 Q82 54 72 52Z" fill="#E0433A"/><rect x="47" y="25" width="6" height="4" rx="2" fill="#E0433A"/>
+    <path d="M28 50 Q34 46 38 50 Q42 46 46 50" fill="none" stroke="#2B2233" stroke-width="3.4" stroke-linecap="round"/>
+    ${fc(60)}`,
+  artist: g => `<path d="M22 56 Q20 30 50 28 Q80 30 78 56 L78 74 Q72 70 70 62 L30 62 Q28 70 22 74Z" fill="#241A2E"/>${hd(g, 0)}
+    <path d="M25 54 Q28 36 50 35 Q72 36 75 54 Q64 46 50 47 Q36 46 25 54Z" fill="#241A2E"/>
+    <path d="M26 36 Q34 18 60 22 Q76 26 74 36 Q58 30 26 36Z" fill="#E8414E"/><circle cx="60" cy="20" r="3" fill="#E8414E"/>
+    ${fc(59)}<path d="M64 70 q4 -3 7 0 q-2 4 -7 0Z" fill="#4FA8FF"/>`,
+  coder: g => `<path d="M14 92 Q12 40 50 26 Q88 40 86 92Z" fill="#4B5470"/><path d="M20 92 Q18 48 50 36 Q82 48 80 92Z" fill="#3A4260"/>${hd(g, 0, 60)}
+    <path d="M26 52 Q30 36 50 36 Q70 36 74 52 Q62 44 50 46 Q38 44 26 52Z" fill="#3B2A22"/>
+    ${avEyes(61, 10, .85)}<circle cx="40" cy="61" r="7.5" fill="none" stroke="${AN}" stroke-width="2.4"/><circle cx="60" cy="61" r="7.5" fill="none" stroke="${AN}" stroke-width="2.4"/><path d="M47.5 61 L52.5 61" stroke="${AN}" stroke-width="2.4"/>
+    ${avCheeks(70, 17)}${avSmile(71, 3.6)}<path d="M44 90 L44 80 M56 90 L56 80" stroke="#E6E9F2" stroke-width="2" stroke-linecap="round"/>`,
+  surfer: g => `${hd(g)}
+    <path d="M23 54 Q18 30 40 26 Q50 20 62 26 Q82 28 77 54 Q74 44 66 42 Q60 48 52 42 Q44 48 38 42 Q30 46 23 54Z" fill="#FFCF5A"/>
+    <rect x="30" y="31" width="40" height="9" rx="4.5" fill="#1F2E5C"/><circle cx="40" cy="35.5" r="6" fill="#26C3E8" stroke="#1F2E5C" stroke-width="2.4"/><circle cx="60" cy="35.5" r="6" fill="#26C3E8" stroke="#1F2E5C" stroke-width="2.4"/>
+    ${fc(59)}<circle cx="38" cy="66" r=".9" fill="#9A5A35"/><circle cx="41" cy="68" r=".9" fill="#9A5A35"/><circle cx="62" cy="66" r=".9" fill="#9A5A35"/><circle cx="59" cy="68" r=".9" fill="#9A5A35"/>`,
+  gamer: g => `${hd(g)}
+    <path d="M24 52 L22 38 L30 42 L30 30 L38 36 L42 24 L48 33 L56 23 L60 34 L68 28 L68 40 L77 37 L76 52 Q64 42 50 44 Q36 42 24 52Z" fill="#3B2A55"/>
+    <path d="M20 58 Q20 20 50 20 Q80 20 80 58" fill="none" stroke="#2A2E47" stroke-width="5" stroke-linecap="round"/>
+    <rect x="13" y="50" width="13" height="20" rx="6" fill="#7C5CFF"/><rect x="74" y="50" width="13" height="20" rx="6" fill="#7C5CFF"/><rect x="16" y="54" width="4" height="12" rx="2" fill="#B9A8FF"/><rect x="80" y="54" width="4" height="12" rx="2" fill="#B9A8FF"/>
+    <path d="M24 66 Q30 78 42 74" fill="none" stroke="#2A2E47" stroke-width="2.4" stroke-linecap="round"/><circle cx="43" cy="74" r="2.6" fill="#2A2E47"/>
+    ${fc(59)}`,
+  ninja: g => `<circle cx="50" cy="56" r="31" fill="#2A2E47"/>
+    <path d="M72 42 Q88 38 94 46 Q84 46 78 50Z M74 46 Q86 52 90 62 Q80 56 74 52Z" fill="#E8414E"/>
+    <rect x="22" y="38" width="56" height="8" rx="3" fill="#E8414E"/>
+    <rect x="25" y="49" width="50" height="19" rx="9.5" fill="url(#${g})"/>
+    ${avEyes(58.5, 11, .9)}<path d="M33 52 L42 54 M67 52 L58 54" stroke="${AN}" stroke-width="2" stroke-linecap="round"/>`,
+  pirate: g => `${hd(g)}
+    <path d="M23 52 Q22 28 50 27 Q78 28 77 52 Q64 44 50 44 Q36 44 23 52Z" fill="#E53935"/>
+    <circle cx="36" cy="36" r="2" fill="#fff"/><circle cx="50" cy="32" r="2" fill="#fff"/><circle cx="62" cy="38" r="2" fill="#fff"/>
+    <path d="M74 44 Q86 40 90 48 Q82 50 76 50Z M76 48 Q84 56 84 64 Q78 58 74 52Z" fill="#C62828"/>
+    <ellipse cx="40" cy="59" rx="4" ry="4.9" fill="${AN}"/><circle cx="41.4" cy="57.2" r="1.5" fill="#fff"/>
+    <path d="M26 50 L66 62" stroke="#2A2233" stroke-width="2"/><ellipse cx="60" cy="60" rx="6.5" ry="6" fill="#2A2233"/>
+    ${avCheeks(67, 16)}<path d="M43 68 Q50 74 57 68" fill="#fff" stroke="${AN}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="25" cy="68" r="2.4" fill="none" stroke="#FFC21A" stroke-width="1.8"/>`,
+  astronaut: g => `<circle cx="20" cy="18" r="1.2" fill="#fff"/><circle cx="82" cy="26" r="1" fill="#fff"/><circle cx="12" cy="70" r="1" fill="#fff" opacity=".7"/><circle cx="88" cy="80" r="1.3" fill="#fff" opacity=".8"/>
+    <path d="M50 14 L50 6" stroke="#DDE5F5" stroke-width="2.4"/><circle cx="50" cy="5" r="3.2" fill="#FF5A4E"/>
+    <circle cx="50" cy="56" r="40" fill="#F4F7FF"/><rect x="6" y="48" width="8" height="18" rx="4" fill="#5AB0FF"/><rect x="86" y="48" width="8" height="18" rx="4" fill="#5AB0FF"/>
+    <ellipse cx="50" cy="58" rx="30" ry="29" fill="#24325E"/>${hd(g, 0, 60)}
+    <path d="M27 54 Q30 40 50 39 Q70 40 73 54 Q62 47 50 48 Q38 47 27 54Z" fill="#7A4B2A"/>${fc(61)}
+    <path d="M28 44 Q34 34 46 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <ellipse cx="50" cy="58" rx="30" ry="29" fill="none" stroke="#B9C7E2" stroke-width="3"/>`,
+  mermaid: g => `<path d="M20 52 Q18 26 50 24 Q82 26 80 52 Q84 70 78 86 Q74 94 70 86 Q72 74 68 66 L32 66 Q28 74 30 86 Q26 94 22 86 Q16 70 20 52Z" fill="#20B8B0"/>${hd(g, 0)}
+    <path d="M25 54 Q24 34 50 33 Q76 34 75 54 Q70 42 58 42 Q52 48 44 44 Q34 44 25 54Z" fill="#20B8B0"/>
+    <path d="M30 40 Q34 34 40 38" fill="none" stroke="#7FE3DA" stroke-width="2" stroke-linecap="round"/>
+    <path d="M66 32 l4 -6 l4 6 l-4 3Z" fill="#FF8FB1"/><path d="M68 32 L70 27 M72 32 L70 27" stroke="#F06A95" stroke-width="1"/>
+    ${fc(59)}<path d="M14 84 l3 -6 l3 6 l-6 -3.5 h6Z" fill="#FFB648"/>`,
+  fairy: g => `<ellipse cx="22" cy="50" rx="16" ry="22" fill="#E3D4FF" opacity=".85" transform="rotate(-20 22 50)"/><ellipse cx="78" cy="50" rx="16" ry="22" fill="#E3D4FF" opacity=".85" transform="rotate(20 78 50)"/>
+    <ellipse cx="24" cy="72" rx="9" ry="12" fill="#F2E9FF" opacity=".9" transform="rotate(-30 24 72)"/><ellipse cx="76" cy="72" rx="9" ry="12" fill="#F2E9FF" opacity=".9" transform="rotate(30 76 72)"/>
+    <circle cx="50" cy="24" r="10" fill="#F7B6D2"/>${hd(g, 0)}
+    <path d="M25 56 Q24 34 50 33 Q76 34 75 56 Q70 44 50 44 Q30 44 25 56Z" fill="#F7B6D2"/>
+    <path d="M14 22 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5Z M84 16 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1Z" fill="#FFD34D"/>
+    ${fc(59)}`,
+  robot: g => `<path d="M50 20 L50 10" stroke="#8EA0BE" stroke-width="3"/><circle cx="50" cy="8" r="4.5" fill="#FF5A4E"/><circle cx="48.5" cy="6.5" r="1.4" fill="#fff" opacity=".7"/>
+    <rect x="12" y="48" width="8" height="18" rx="3" fill="#8EA0BE"/><rect x="80" y="48" width="8" height="18" rx="3" fill="#8EA0BE"/>
+    <rect x="18" y="20" width="64" height="66" rx="20" fill="url(#${g})"/>
+    <rect x="25" y="38" width="50" height="34" rx="12" fill="#1C2B5A"/>
+    <ellipse cx="40" cy="52" rx="4.6" ry="5.6" fill="#5CF2FF"/><ellipse cx="60" cy="52" rx="4.6" ry="5.6" fill="#5CF2FF"/><circle cx="41.5" cy="50" r="1.6" fill="#fff"/><circle cx="61.5" cy="50" r="1.6" fill="#fff"/>
+    <rect x="29" y="58" width="6" height="3" rx="1.5" fill="#FF8FB1"/><rect x="65" y="58" width="6" height="3" rx="1.5" fill="#FF8FB1"/>
+    <path d="M44 62 Q50 67 56 62" fill="none" stroke="#5CF2FF" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="25" cy="27" r="2" fill="#8EA0BE"/><circle cx="75" cy="27" r="2" fill="#8EA0BE"/><circle cx="25" cy="79" r="2" fill="#8EA0BE"/><circle cx="75" cy="79" r="2" fill="#8EA0BE"/>`,
+  diver: g => `<circle cx="16" cy="30" r="3" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="22" cy="18" r="2" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="84" cy="22" r="2.6" fill="none" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="50" cy="54" r="38" fill="#E9A43F"/><circle cx="50" cy="54" r="38" fill="none" stroke="#C47F22" stroke-width="3"/>
+    <rect x="30" y="86" width="40" height="10" rx="4" fill="#C47F22"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * Math.PI * 2; return `<circle cx="${(50 + Math.cos(a) * 31).toFixed(1)}" cy="${(56 + Math.sin(a) * 31).toFixed(1)}" r="2.4" fill="#FFD27A"/>`; }).join('')}
+    <circle cx="50" cy="56" r="25" fill="#2F6FD6"/><circle cx="50" cy="56" r="25" fill="none" stroke="#FFD27A" stroke-width="3.5"/>
+    <ellipse cx="50" cy="60" rx="19" ry="20" fill="url(#${g})"/>
+    <path d="M32 54 Q34 40 50 39 Q66 40 68 54 Q60 48 50 48 Q40 48 32 54Z" fill="#6B4226"/>
+    ${avEyes(60, 8, .8)}${avCheeks(67, 13)}${avSmile(68, 3.2)}
+    <path d="M34 42 Q38 36 46 35" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`,
+  witch: g => `<path d="M22 56 Q18 36 50 34 Q82 36 78 56 L80 84 Q72 80 70 66 L30 66 Q28 80 20 84Z" fill="#3B2458"/>${hd(g, 0)}
+    <path d="M25 54 Q30 40 50 40 Q70 40 75 54 Q64 46 50 47 Q36 46 25 54Z" fill="#3B2458"/>
+    <path d="M14 42 Q50 30 86 42 Q80 48 50 46 Q20 48 14 42Z" fill="#6A3FC6"/><path d="M30 40 Q40 6 64 2 Q58 14 62 22 Q66 32 70 38Z" fill="#7E52DB"/>
+    <path d="M30 38 Q50 32 70 37 L70 42 Q50 37 30 43Z" fill="#FFB648"/><path d="M50 26 l1.6 3.4 l3.6 .4 l-2.8 2.4 l.9 3.6 l-3.3 -2 l-3.3 2 l.9 -3.6 l-2.8 -2.4 l3.6 -.4Z" fill="#FFD34D"/>
+    ${fc(59)}`,
+  popstar: g => `<path d="M24 46 Q10 54 12 76 Q14 88 22 90 Q18 74 26 60Z" fill="#FF5FA2"/><path d="M76 46 Q90 54 88 76 Q86 88 78 90 Q82 74 74 60Z" fill="#FF5FA2"/>${hd(g, 0)}
+    <path d="M24 56 Q22 32 50 31 Q78 32 76 56 Q72 42 58 41 L50 48 L42 41 Q28 42 24 56Z" fill="#FF5FA2"/>
+    <path d="M22 44 l2 4.4 l4.6 .5 l-3.5 3 l1.1 4.6 l-4.2 -2.5 l-4.2 2.5 l1.1 -4.6 l-3.5 -3 l4.6 -.5Z M78 44 l2 4.4 l4.6 .5 l-3.5 3 l1.1 4.6 l-4.2 -2.5 l-4.2 2.5 l1.1 -4.6 l-3.5 -3 l4.6 -.5Z" fill="#FFD34D"/>
+    <path d="M27 62 Q30 76 42 74" fill="none" stroke="#2A2E47" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="74" r="2.4" fill="#2A2E47"/>
+    ${fc(59)}<path d="M66 50 l1 2.4 l2.4 1 l-2.4 1 l-1 2.4 l-1 -2.4 l-2.4 -1 l2.4 -1Z" fill="#fff"/>`,
+  knight: g => `<path d="M50 18 Q60 2 76 6 Q66 10 62 20Z" fill="#E8414E"/>
+    <circle cx="50" cy="56" r="34" fill="#B8C4D6"/><path d="M16 56 Q16 22 50 22 Q84 22 84 56" fill="#CDD7E6"/>
+    <rect x="47" y="22" width="6" height="22" rx="3" fill="#9FAEC4"/>
+    <rect x="27" y="40" width="46" height="40" rx="18" fill="url(#${g})"/>
+    <path d="M27 50 Q50 40 73 50 L73 46 Q50 34 27 46Z" fill="#9FAEC4"/>
+    ${fc(60)}<circle cx="22" cy="70" r="2.2" fill="#8E9DB4"/><circle cx="78" cy="70" r="2.2" fill="#8E9DB4"/>`,
+  captain: g => `${hd(g)}
+    <path d="M28 70 Q30 88 50 88 Q70 88 72 70 Q66 76 58 74 Q50 78 42 74 Q34 76 28 70Z" fill="#F2F4F8"/>
+    <path d="M18 40 Q20 18 50 16 Q80 18 82 40 Z" fill="#FFFFFF"/><path d="M18 40 Q20 18 50 16 Q80 18 82 40 Z" fill="none" stroke="#D5DDEA" stroke-width="1.5"/>
+    <rect x="22" y="38" width="56" height="9" rx="3" fill="#1F2E5C"/><path d="M24 47 Q50 56 76 47 L76 49 Q50 60 24 49Z" fill="#141F42"/>
+    <circle cx="50" cy="30" r="6" fill="#FFC21A"/><path d="M50 26 L50 34 M47 31 Q50 35 53 31 M47.5 27.5 L52.5 27.5" fill="none" stroke="#1F2E5C" stroke-width="1.4" stroke-linecap="round"/>
+    ${avEyes(60, 10, .9)}${avCheeks(68, 17)}<path d="M40 72 Q45 68 50 71 Q55 68 60 72" fill="none" stroke="#C9D2E0" stroke-width="3.4" stroke-linecap="round"/>`,
+  princess: g => `<path d="M21 56 Q18 30 50 28 Q82 30 79 56 Q82 76 76 92 L24 92 Q18 76 21 56Z" fill="#FFC94D"/>${hd(g, 0)}
+    <path d="M25 56 Q24 34 50 33 Q76 34 75 56 Q66 42 50 44 Q34 42 25 56Z" fill="#FFC94D"/>
+    <path d="M34 34 L38 20 L44 30 L50 16 L56 30 L62 20 L66 34 Z" fill="#FFD34D" stroke="#F0A92B" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="50" cy="28" r="3" fill="#FF5FA2"/><circle cx="38" cy="24" r="1.6" fill="#7CD3FF"/><circle cx="62" cy="24" r="1.6" fill="#7CD3FF"/>
+    ${fc(59)}`,
+  wizard: g => `${hd(g)}
+    <path d="M28 68 Q26 94 50 96 Q74 94 72 68 Q64 76 50 74 Q36 76 28 68Z" fill="#F4F6FB"/><path d="M40 72 Q45 68 50 71 Q55 68 60 72" fill="none" stroke="#DDE3EE" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M16 46 Q50 36 84 46 Q78 52 50 50 Q22 52 16 46Z" fill="#3D5BD9"/><path d="M28 44 Q36 10 58 0 Q56 14 62 24 Q68 36 72 42Z" fill="#4C6BF0"/>
+    <path d="M42 24 l1.3 2.8 l3 .3 l-2.3 2 l.7 3 l-2.7 -1.6 l-2.7 1.6 l.7 -3 l-2.3 -2 l3 -.3Z" fill="#FFD34D"/><circle cx="56" cy="34" r="1.8" fill="#FFD34D"/><circle cx="52" cy="14" r="1.4" fill="#FFD34D"/>
+    ${avEyes(60, 10, .9)}${avCheeks(67, 17)}`
+});
 function avatarSVG(id) {
   const a = AVS[id] ? id : 'fox', k = 'a' + (++avN), bg = AVS[a].bg, h = HEAD[a];
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${avShade(k + 'b', bg[0], bg[1])}${avShade(k + 'h', h[0], h[1])}</defs><rect width="100" height="100" fill="url(#${k}b)"/>${ART[a](k + 'h')}</svg>`;
@@ -1449,10 +1612,10 @@ function shopHTML() {
   <div class="sec"><div class="h2">Seri kalkanı</div><div class="card row" style="gap:12px">${shieldIco(40)}
     <div style="flex:1"><b>Elinde ${w.shields || 0} kalkan</b><p class="small mut">Bir gün dalış yapamazsan serini otomatik korur. Ayda en fazla 2 tane alınır.</p></div>
     <button class="btn btn-soft" id="buy-shield" style="width:auto;padding:0 14px;height:44px;font-size:13.5px">${coinIco(17)} 60</button></div></div>
-  <div class="sec"><div class="h2">Avatarlar</div><div class="grid4">${U.avatars.map(a => {
+  ${[['Hayvan avatarlar', U.avatars.filter(a => !AVS[a.id].ch)], ['Karakter avatarlar', U.avatars.filter(a => AVS[a.id].ch)]].filter(x => x[1].length).map(([t, list]) => `<div class="sec"><div class="h2">${t}</div><div class="grid4">${list.map(a => {
     const own = U.ownedAv.includes(a.id), on = S.me.avatar === a.id;
     return `<button class="item${on ? ' on' : ''}" data-av="${a.id}" style="padding:8px 4px">${avatar(a.id, 46)}${on ? '<small class="ok">Seçili</small>' : own ? '<small class="ok">Sende</small>' : a.price ? `<small class="pr">${coinIco(13)} ${a.price}</small>` : '<small class="ok">Ücretsiz</small>'}</button>`;
-  }).join('')}</div></div>
+  }).join('')}</div></div>`).join('')}
   <p class="small mut" style="margin:14px 4px 0">Her 10 dakikalık dalış 1 Uba Jetonu kazandırır.</p>`;
 }
 $('u-body').addEventListener('click', async e => {
