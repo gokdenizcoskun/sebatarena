@@ -1,19 +1,37 @@
 {
   "id": "/sebatarena/",
-  "name": "Sebat Arena",
-  "short_name": "Sebat Arena",
-  "description": "Odaklan, mühürle, ligde yüksel. Çalışma disiplinini oyunlaştıran arena.",
+  "name": "Ubaden",
+  "short_name": "Ubaden",
+  "description": "Odaklan, Uba büyüsün. Odak sayacı, arkadaş odaları ve lig.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B1220",
-  "theme_color": "#0B1220",
-  "categories": ["education", "productivity"],
+  "background_color": "#3D7FF0",
+  "theme_color": "#3D7FF0",
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
-    { "src": "sebat-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "sebat-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "sebat-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "sebat-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sebat-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sebat-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
