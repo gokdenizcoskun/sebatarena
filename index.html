@@ -358,6 +358,24 @@ body.guest #room-join,body.guest #room-new{display:none}
 .ddh{font-size:12px;font-weight:700;color:var(--pri-d);background:var(--soft);border-radius:9px;padding:4px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 
+.avb-pv{width:150px;height:150px;margin:0 auto 12px}.avb-pv svg{display:block;width:100%;height:100%}
+.avb-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 -4px 12px;scrollbar-width:none}.avb-tabs::-webkit-scrollbar{display:none}
+.avb-tabs button{flex:none;padding:8px 13px;border-radius:12px;background:#fff;font-weight:700;font-size:13px;color:var(--mut);box-shadow:var(--sh)}
+.avb-tabs button.on{background:var(--pri);color:#fff}
+.avb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.avb-op{background:#fff;border-radius:16px;padding:6px 4px 6px;border:2.5px solid transparent;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:3px}
+.avb-op.on{border-color:var(--pri);background:var(--soft)}
+.avb-op span{display:block;width:58px;height:58px}.avb-op svg{width:100%;height:100%;display:block}
+.avb-op small{font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.15;text-align:center}
+.avb-dots{display:flex;flex-wrap:wrap;gap:10px}
+.avb-dot{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.avb-dot.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pri)}
+.avb-card{display:flex;align-items:center;gap:12px}.avb-card b{font-size:14px}
+.avb-inv{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:var(--sh);margin-top:12px}
+.avb-inv .avb-me{width:44px;height:44px;flex:none}.avb-inv .avb-me svg{width:100%;height:100%;display:block}
+.avb-inv .t{flex:1;min-width:0}.avb-inv .t b{display:block;font-size:14px}.avb-inv .t small{font-size:12px;color:var(--mut)}
+.avb-inv .btn{width:auto;height:38px;padding:0 14px;font-size:13px}.avb-inv .x{width:26px;height:26px;color:var(--faint)}
+.or-line{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--faint);font-size:12px;font-weight:700}.or-line::before,.or-line::after{content:'';flex:1;height:1.5px;background:var(--line)}
 /* --- hata defteri --- */
 .revcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;text-align:left;padding:12px 14px}
 .revcard .rc-ico{width:46px;height:46px;border-radius:15px;background:linear-gradient(150deg,#FF9A62,#F0602A);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(240,96,42,.3)}
@@ -581,6 +599,7 @@ nav .fab-t,nav .brand{display:none}
       <div class="card stat"><small>Bu hafta</small><b id="st-week">0 dk</b></div>
     </div>
     <div id="guest-bar"></div>
+    <div id="avb-bar"></div>
     <button class="btn btn-pri divebtn" id="btn-dive">🌊 Dalışa Başla</button>
     </div><div class="hc2">
     <button class="card revcard" id="rev-card" aria-label="Hata defteri"></button>
@@ -1156,12 +1175,147 @@ Object.assign(ART, {
     ${avEyes(60, 10, .9)}${avCheeks(67, 17)}`
 });
 function avatarSVG(id) {
+  if (String(id || '').startsWith('c1:')) return avbSVG(avbParse(id), false);
   const a = AVS[id] ? id : 'fox', k = 'a' + (++avN), bg = AVS[a].bg, h = HEAD[a];
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>${avShade(k + 'b', bg[0], bg[1])}${avShade(k + 'h', h[0], h[1])}</defs><rect width="100" height="100" fill="url(#${k}b)"/>${ART[a](k + 'h')}</svg>`;
 }
 function avatar(id, size = 40, dot = '') {
   const dc = dot === 'focus' ? '#3D7FF0' : dot === 'active' ? '#22C55E' : dot === 'idle' ? '#CBD5E1' : '';
   return `<span class="av" style="width:${size}px;height:${size}px"><span class="avi" style="border-radius:${Math.round(size * .3)}px">${avatarSVG(id)}</span>${dc ? `<span class="dot" style="background:${dc}"></span>` : ''}</span>`;
+}
+
+/* =====================================================================
+   AVATAR OLUŞTURUCU · kod: "c1:" + 14 parça (nokta ile)
+===================================================================== */
+const AVB = {
+  skin: { a: ['#FFDCC2', '#F2C2A0'], b: ['#F5C9A0', '#E4AE82'], c: ['#E2A878', '#CE905F'], d: ['#C07E52', '#A9693F'], e: ['#8D5634', '#774528'], f: ['#5E3A24', '#4C2E1B'] },
+  hairC: { siyah: '#2A2324', kahve: '#5A3A26', kestane: '#8A4E2B', sari: '#E8B94A', kizil: '#C4562E', gri: '#B9BCC4', mavi: '#3D7FF0', pembe: '#FF7FB0' },
+  col: { mavi: '#3D7FF0', mor: '#7C5CFF', pembe: '#FF7FB0', kirmizi: '#E5484D', turuncu: '#FF8A3D', sari: '#FFC83D', yesil: '#22C55E', turkuaz: '#14A89A', lacivert: '#1F2337', gri: '#8A94A8', beyaz: '#F2F4F7' },
+  scarfCol: { pudra: '#F4B6C2', gulkurusu: '#C07A86', bordo: '#8C2F45', lila: '#B9A4F0', mor: '#7C5CFF', lacivert: '#1F2D5A', mavi: '#3D7FF0', bebekmavi: '#A9CCF5', mint: '#9FDCC8', haki: '#7C8A5A', zumrut: '#14866E', hardal: '#D9A21B', bej: '#E6D2B5', kahve: '#7A5236', gri: '#9AA1AE', siyah: '#23232B', beyaz: '#F2F4F7', mercan: '#FF7A6B' },
+  bg: { mavi: '#D6E8FF', pembe: '#FFE1EC', yesil: '#DDF6E4', turuncu: '#FFE4D6', sari: '#FFF4D6', mor: '#F1E8FF', turkuaz: '#DDF6F3', gri: '#E8ECF4' },
+  hair: [['kisa', 'Kısa'], ['yan', 'Yana taralı'], ['kakul', 'Kâkül'], ['diken', 'Diken'], ['kivircik', 'Kıvırcık'], ['afro', 'Afro'], ['dalgali', 'Dalgalı'], ['uzun', 'Uzun'], ['atkuyrugu', 'At kuyruğu'], ['topuz', 'Topuz'], ['orgu', 'Örgü'], ['basortusu', 'Başörtüsü'], ['kel', 'Kel']],
+  expr: [['acik', 'Açık'], ['mutlu', 'Mutlu'], ['kirp', 'Göz kırp']],
+  mouth: [['gulum', 'Gülümseme'], ['sirit', 'Sırıtma'], ['yan', 'Yan gülüş'], ['o', 'Şaşkın']],
+  glasses: [['yok', 'Yok'], ['kalp', 'Kalbimin gözlüğü'], ['yuvarlak', 'Yuvarlak'], ['kare', 'Kare'], ['gunes', 'Güneş']],
+  beard: [['yok', 'Yok'], ['kirli', 'Kirli sakal'], ['biyik', 'Bıyık'], ['tam', 'Sakal']],
+  cloth: [['tisort', 'Tişört'], ['kapusonlu', 'Kapüşonlu'], ['gomlek', 'Gömlek'], ['kazak', 'Kazak'], ['forma', 'Forma']],
+  hat: [['yok', 'Yok'], ['kep', 'Kep'], ['bere', 'Bere'], ['kulaklik', 'Kulaklık']],
+  scarfP: [['duz', 'Düz'], ['puan', 'Puantiyeli'], ['cicek', 'Çiçekli'], ['cizgi', 'Çizgili'], ['ekose', 'Ekose'], ['baklava', 'Geometrik'], ['yaprak', 'Yapraklı']],
+  KEYS: ['skin', 'hair', 'hairC', 'expr', 'mouth', 'glasses', 'beard', 'cloth', 'clothC', 'hat', 'hatC', 'bg', 'ear', 'scarf', 'scarfP'],
+  def: { skin: 'b', hair: 'kisa', hairC: 'kahve', expr: 'acik', mouth: 'gulum', glasses: 'yok', beard: 'yok', cloth: 'tisort', clothC: 'mavi', hat: 'yok', hatC: 'kirmizi', bg: 'mavi', ear: '0', scarf: 'mor', scarfP: 'duz' }
+};
+function avbParse(code) {
+  const parts = String(code || '').replace(/^c1:/, '').split('.'), o = Object.assign({}, AVB.def);
+  AVB.KEYS.forEach((k, i) => { if (parts[i]) o[k] = parts[i]; });
+  return o;
+}
+function avbCode(o) { return 'c1:' + AVB.KEYS.map(k => String(o[k] ?? AVB.def[k]).replace(/[^a-z0-9]/g, '')).join('.'); }
+function avbShade(hex) { const n = parseInt(hex.slice(1), 16); const f = v => Math.round(v * 0.8); return '#' + ((1 << 24) + (f(n >> 16) << 16) + (f((n >> 8) & 255) << 8) + f(n & 255)).toString(16).slice(1); }
+function avbSVG(o, round) {
+  const sk = AVB.skin[o.skin] || AVB.skin.b, hc = AVB.hairC[o.hairC] || AVB.hairC.kahve, bg = AVB.bg[o.bg] || AVB.bg.mavi;
+  const c = AVB.col[o.clothC] || AVB.col.mavi, sc0 = AVB.scarfCol[o.scarf] || AVB.col[o.scarf] || AVB.col.mor, hatc = AVB.col[o.hatC] || AVB.col.kirmizi, H = o.hair, I = '#2B2B33', n = ++avN;
+  const light = (() => { const v = parseInt(sc0.slice(1), 16); return ((v >> 16) * 299 + ((v >> 8) & 255) * 587 + (v & 255) * 114) / 1000 > 165; })();
+  const mo = light ? 'rgba(40,30,60,.28)' : 'rgba(255,255,255,.55)', mo2 = light ? 'rgba(255,255,255,.85)' : 'rgba(255,215,90,.8)';
+  const P = { puan: `<circle cx="6" cy="6" r="2.6" fill="${mo}"/><circle cx="18" cy="18" r="2.6" fill="${mo}"/>`,
+    cicek: `<g transform="translate(12 12)">${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 3.6).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 3.6).toFixed(1)}" r="2.6" fill="${mo}"/>`).join('')}<circle r="1.8" fill="${mo2}"/></g><circle cx="1" cy="1" r="1.4" fill="${mo}"/>`,
+    cizgi: `<path d="M-6,6 L6,-6 M0,24 L24,0 M18,30 L30,18" stroke="${mo}" stroke-width="4"/>`,
+    ekose: `<path d="M0,6 H24 M6,0 V24" stroke="${mo}" stroke-width="3"/><path d="M0,16 H24 M16,0 V24" stroke="${mo2}" stroke-width="1.2" opacity=".7"/>`,
+    baklava: `<path d="M12,2 L20,12 L12,22 L4,12Z" fill="none" stroke="${mo}" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="${mo2}"/>`,
+    yaprak: `<path d="M6,16 Q6,6 16,4 Q16,14 6,16Z" fill="${mo}"/><path d="M6,16 L14,6" stroke="${mo2}" stroke-width=".8"/>` };
+  const sc = o.hair === 'basortusu' && P[o.scarfP] ? `url(#sp${n})` : sc0;
+  let s = (sc !== sc0 ? `<defs><pattern id="sp${n}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${sc0}"/>${P[o.scarfP]}</pattern></defs>` : '') + (round ? `<circle cx="100" cy="100" r="100" fill="${bg}"/>` : `<rect width="200" height="200" fill="${bg}"/>`);
+  if (H === 'uzun') s += `<path d="M46,96 C40,40 160,40 154,96 L160,170 C140,182 60,182 40,170Z" fill="${hc}"/>`;
+  if (H === 'dalgali') s += `<path d="M48,96 C40,40 160,40 152,96 C164,120 158,146 146,150 C140,138 60,138 54,150 C42,146 36,120 48,96Z" fill="${hc}"/>`;
+  if (H === 'atkuyrugu') s += `<path d="M142,70 C176,80 180,130 160,160 C150,140 146,110 136,90Z" fill="${hc}"/>`;
+  if (H === 'orgu') s += [50, 150].map(x => [0, 1, 2, 3].map(i => `<ellipse cx="${x}" cy="${112 + i * 17}" rx="10" ry="11" fill="${hc}"/>`).join('') + `<circle cx="${x}" cy="178" r="5" fill="#FF6E5E"/>`).join('');
+  if (H === 'basortusu') s += `<path d="M38,104 C36,30 164,30 162,104 C164,128 156,146 140,156 L60,156 C44,146 36,128 38,104Z" fill="${sc}"/>`;
+  if (H === 'afro') s += `<circle cx="100" cy="74" r="62" fill="${hc}"/>` + [[46, 70], [154, 70], [60, 36], [140, 36], [100, 22], [50, 104], [150, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="${hc}"/>`).join('');
+  s += `<path d="M30,200 C30,160 60,146 100,146 C140,146 170,160 170,200Z" fill="${c}"/><rect x="88" y="128" width="24" height="24" rx="8" fill="${sk[1]}"/>`;
+  const cd = avbShade(c);
+  if (o.cloth === 'tisort') s += `<path d="M82,148 Q100,166 118,148" fill="${sk[1]}"/>`;
+  if (o.cloth === 'kapusonlu') s += `<path d="M56,156 C70,140 130,140 144,156 C130,166 70,166 56,156Z" fill="${cd}"/><path d="M86,150 Q100,166 114,150" fill="${sk[1]}"/><path d="M92,162 L90,186 M108,162 L110,186" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="90" cy="188" r="3" fill="#fff"/><circle cx="110" cy="188" r="3" fill="#fff"/>`;
+  if (o.cloth === 'gomlek') s += `<path d="M100,152 L80,146 L88,170Z M100,152 L120,146 L112,170Z" fill="${o.clothC === 'beyaz' ? '#C9D2E0' : '#fff'}"/><path d="M100,154 L100,200" stroke="${cd}" stroke-width="3"/><circle cx="100" cy="172" r="2.5" fill="${cd}"/><circle cx="100" cy="188" r="2.5" fill="${cd}"/>`;
+  if (o.cloth === 'forma') s += `<path d="M84,148 Q100,162 116,148" fill="${sk[1]}"/><path d="M84,148 Q100,162 116,148" fill="none" stroke="#fff" stroke-width="4"/><text x="100" y="192" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="26" fill="${o.clothC === 'beyaz' ? '#1F2337' : '#fff'}">10</text>`;
+  if (o.cloth === 'kazak') s += `<path d="M84,148 L100,172 L116,148" fill="${sk[1]}"/><path d="M84,148 L100,172 L116,148" fill="none" stroke="${cd}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (H !== 'basortusu') s += `<ellipse cx="52" cy="98" rx="9" ry="12" fill="${sk[1]}"/><ellipse cx="148" cy="98" rx="9" ry="12" fill="${sk[1]}"/>`;
+  s += `<path d="M100,42 C132,42 150,62 150,96 C150,128 128,140 100,140 C72,140 50,128 50,96 C50,62 68,42 100,42Z" fill="${sk[0]}"/><path d="M122,46 C146,58 152,90 146,114 C142,128 130,138 116,140 C138,120 142,80 122,46Z" fill="${sk[1]}" opacity=".55"/>`;
+  if (o.ear === '1' && H !== 'basortusu') s += `<circle cx="52" cy="114" r="4.5" fill="#FFC83D"/><circle cx="148" cy="114" r="4.5" fill="#FFC83D"/>`;
+  if (o.beard === 'tam') s += `<path d="M56,104 C58,132 78,146 100,146 C122,146 142,132 144,104 C136,118 124,124 100,124 C76,124 64,118 56,104Z" fill="${hc}"/>`;
+  if (o.beard === 'biyik') s += `<path d="M84,114 Q92,108 100,113 Q108,108 116,114 Q108,120 100,116 Q92,120 84,114Z" fill="${hc}"/>`;
+  if (o.beard === 'kirli') s += `<path d="M58,108 C62,134 80,144 100,144 C120,144 138,134 142,108 C134,124 120,130 100,130 C80,130 66,124 58,108Z" fill="${hc}" opacity=".35"/>`;
+  for (const sd of [-1, 1]) {
+    const x = 100 + sd * 20, y = 92;
+    if ((o.expr === 'kirp' && sd > 0) || o.expr === 'mutlu') s += `<path d="M${x - 8},${y + 2} Q${x},${y - 8} ${x + 8},${y + 2}" fill="none" stroke="${I}" stroke-width="4.5" stroke-linecap="round"/>`;
+    else s += `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="9" fill="${I}"/><circle cx="${x - 2.5}" cy="${y - 3.5}" r="2.8" fill="#fff"/>`;
+  }
+  const bc = H === 'basortusu' || H === 'kel' ? avbShade(sk[1]) : hc;
+  s += `<path d="M70,76 Q80,71 89,76" fill="none" stroke="${bc}" stroke-width="4.5" stroke-linecap="round"/><path d="M111,76 Q120,71 130,76" fill="none" stroke="${bc}" stroke-width="4.5" stroke-linecap="round"/>`;
+  s += `<ellipse cx="72" cy="110" rx="8" ry="5" fill="#FF7A8A" opacity=".35"/><ellipse cx="128" cy="110" rx="8" ry="5" fill="#FF7A8A" opacity=".35"/><path d="M97,104 Q100,108 103,104" fill="none" stroke="${sk[1]}" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (o.mouth === 'sirit') s += `<path d="M88,116 Q100,134 112,116Z" fill="#7A2A36"/><path d="M89,116 L111,116 L109,120 L91,120Z" fill="#fff"/>`;
+  else if (o.mouth === 'yan') s += `<path d="M90,120 Q102,126 112,116" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`;
+  else if (o.mouth === 'o') s += `<ellipse cx="100" cy="121" rx="5" ry="6" fill="#7A2A36"/>`;
+  else s += `<path d="M89,117 Q100,128 111,117" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`;
+  const F = {
+    kisa: `<path d="M50,92 C46,52 70,36 100,36 C132,36 154,52 150,92 C144,74 128,64 112,64 C104,70 84,72 70,68 C60,72 54,80 50,92Z" fill="${hc}"/>`,
+    yan: `<path d="M50,96 C44,50 76,34 104,36 C136,38 156,58 150,96 C146,76 138,66 126,60 C110,74 82,74 60,68 C54,76 52,84 50,96Z" fill="${hc}"/>`,
+    kivircik: [[58, 62], [72, 48], [90, 40], [110, 40], [128, 48], [142, 62], [148, 80], [52, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="${hc}"/>`).join(''),
+    afro: [[62, 58], [82, 46], [104, 44], [124, 48], [140, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="${hc}"/>`).join(''),
+    uzun: `<path d="M50,100 C44,50 72,36 100,36 C128,36 156,50 150,100 C146,74 132,62 100,62 C86,70 66,78 50,100Z" fill="${hc}"/>`,
+    dalgali: `<path d="M50,100 C44,48 74,36 100,36 C130,36 156,52 150,100 C142,84 136,70 120,64 C108,74 90,74 80,66 C66,72 56,84 50,100Z" fill="${hc}"/>`,
+    atkuyrugu: `<path d="M50,94 C46,50 72,36 100,36 C130,36 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z" fill="${hc}"/><circle cx="142" cy="72" r="6" fill="#FF6E5E"/>`,
+    topuz: `<circle cx="100" cy="30" r="20" fill="${hc}"/><path d="M50,94 C46,50 72,38 100,38 C130,38 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z" fill="${hc}"/>`,
+    orgu: `<path d="M50,100 C44,52 72,36 100,36 C128,36 156,52 150,100 C142,72 126,62 100,60 C74,62 58,72 50,100Z" fill="${hc}"/><path d="M100,38 L100,60" stroke="${avbShade(hc)}" stroke-width="3"/>`,
+    diken: `<path d="M52,90 L48,56 L66,64 L66,36 L84,52 L94,28 L106,50 L122,30 L126,56 L146,44 L144,70 L154,80 C140,70 120,64 100,64 C80,64 62,72 52,90Z" fill="${hc}"/>`,
+    kakul: `<path d="M48,98 C44,48 72,34 100,34 C128,34 156,48 152,98 L148,82 C130,80 70,80 52,82Z" fill="${hc}"/>`,
+    kel: `<ellipse cx="80" cy="58" rx="12" ry="6" fill="#fff" opacity=".35" transform="rotate(-20 80 58)"/>`,
+    basortusu: `<path fill-rule="evenodd" d="M38,104 C32,14 168,14 162,104 C164,132 154,150 136,160 Q100,174 64,160 C46,150 36,132 38,104Z M100,56 C128,56 145,76 145,100 C145,124 127,141 100,141 C73,141 55,124 55,100 C55,76 72,56 100,56Z" fill="${sc}"/><path d="M58,128 C70,148 84,156 100,157 C116,156 130,148 142,128 M76,156 Q100,166 124,156" fill="none" stroke="${avbShade(sc0)}" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M55,100 C55,76 72,56 100,56 C128,56 145,76 145,100" fill="none" stroke="${avbShade(sc0)}" stroke-width="2.5" opacity=".35"/>`
+  };
+  s += F[H] || '';
+  if (o.glasses === 'yuvarlak') s += `<g fill="none" stroke="${I}" stroke-width="3.5"><circle cx="80" cy="92" r="15"/><circle cx="120" cy="92" r="15"/><path d="M95,90 Q100,86 105,90"/></g>`;
+  if (o.glasses === 'kare') s += `<g fill="none" stroke="${I}" stroke-width="4"><rect x="64" y="80" width="32" height="24" rx="7"/><rect x="104" y="80" width="32" height="24" rx="7"/><path d="M96,88 L104,88"/></g>`;
+  if (o.glasses === 'gunes') s += `<rect x="62" y="80" width="34" height="24" rx="9" fill="#1B1B24"/><rect x="104" y="80" width="34" height="24" rx="9" fill="#1B1B24"/><path d="M96,88 L104,88" stroke="#1B1B24" stroke-width="4"/><path d="M68,86 l10,0 M110,86 l10,0" stroke="#7FB8FF" stroke-width="3" stroke-linecap="round"/>`;
+  if (o.glasses === 'kalp') s += [80, 120].map(x => `<rect x="${x - 17}" y="78" width="34" height="29" rx="12" fill="#fff" fill-opacity=".25" stroke="#AFC2DE" stroke-width="5"/><rect x="${x - 17}" y="78" width="34" height="29" rx="12" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M${x - 11},84 Q${x - 7},81 ${x - 2},82" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('') + `<path d="M97,88 Q100,84 103,88" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (o.hat === 'kep') s += `<path d="M48,74 C48,32 152,32 152,74Z" fill="${hatc}"/><path d="M120,70 C150,68 176,72 184,80 C160,82 136,80 118,78Z" fill="${avbShade(hatc)}"/><circle cx="100" cy="36" r="5" fill="${avbShade(hatc)}"/>`;
+  if (o.hat === 'bere') s += `<path d="M48,78 C48,22 152,22 152,78Z" fill="${hatc}"/><rect x="44" y="66" width="112" height="18" rx="9" fill="${avbShade(hatc)}"/><circle cx="100" cy="24" r="11" fill="#fff"/>`;
+  if (o.hat === 'kulaklik') s += `<path d="M50,96 C44,28 156,28 150,96" fill="none" stroke="${I}" stroke-width="8" stroke-linecap="round"/><rect x="38" y="84" width="20" height="34" rx="9" fill="${hatc}"/><rect x="142" y="84" width="20" height="34" rx="9" fill="${hatc}"/>`;
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${round ? `<defs><clipPath id="avc${n}"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#avc${n})">${s}</g>` : s}</svg>`;
+}
+function avatarBuilder() {
+  let o = String(S.me.avatar || '').startsWith('c1:') ? avbParse(S.me.avatar) : Object.assign({}, AVB.def, { bg: ['mavi', 'pembe', 'yesil', 'mor', 'turuncu'][Math.floor(Math.random() * 5)] });
+  let tab = 'ten';
+  const TABS = [['ten', 'Ten'], ['sac', 'Saç'], ['yuz', 'Yüz'], ['gozluk', 'Gözlük'], ['kiyafet', 'Kıyafet'], ['aksesuar', 'Aksesuar'], ['arka', 'Arka plan']];
+  const el = sheet('Avatarını oluştur', `<div class="avb-pv" id="avb-pv"></div><div class="avb-tabs" id="avb-tabs">${TABS.map(([k, t]) => `<button data-t="${k}">${t}</button>`).join('')}</div><div id="avb-body"></div>
+    <div class="row" style="gap:10px;margin-top:14px"><button class="btn btn-ghost" id="avb-rnd" style="width:auto;padding:0 16px;white-space:nowrap;flex:none">🎲 Rastgele</button><button class="btn btn-pri" id="avb-save">Kaydet</button></div>`);
+  const thumb = (patch, on, lab) => `<button class="avb-op${on ? ' on' : ''}" data-p='${JSON.stringify(patch)}'><span>${avbSVG(Object.assign({}, o, patch), true)}</span>${lab ? `<small>${lab}</small>` : ''}</button>`;
+  const dot = (patch, on, color, lab) => `<button class="avb-dot${on ? ' on' : ''}" data-p='${JSON.stringify(patch)}' style="background:${color}" aria-label="${lab}"></button>`;
+  const sw = (key, pal) => `<div class="avb-dots">${Object.entries(pal).map(([k, v]) => dot({ [key]: k }, o[key] === k, Array.isArray(v) ? v[0] : v, k)).join('')}</div>`;
+  const draw = () => {
+    el.querySelector('#avb-pv').innerHTML = avbSVG(o, true);
+    el.querySelectorAll('#avb-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    let h = '';
+    if (tab === 'ten') h = `<div class="lbl">Ten rengi</div>${sw('skin', AVB.skin)}`;
+    if (tab === 'sac') h = `<div class="avb-grid">${AVB.hair.map(([k, t]) => thumb({ hair: k }, o.hair === k, t)).join('')}</div>` + (o.hair === 'basortusu' ? `<div class="lbl" style="margin-top:12px">Başörtüsü rengi</div>${sw('scarf', AVB.scarfCol)}<div class="lbl" style="margin-top:12px">Desen</div><div class="avb-grid">${AVB.scarfP.map(([k, t]) => thumb({ scarfP: k }, (o.scarfP || 'duz') === k, t)).join('')}</div>` : o.hair === 'kel' ? '' : `<div class="lbl" style="margin-top:12px">Saç rengi</div>${sw('hairC', AVB.hairC)}`);
+    if (tab === 'yuz') h = `<div class="lbl">Gözler</div><div class="avb-grid">${AVB.expr.map(([k, t]) => thumb({ expr: k }, o.expr === k, t)).join('')}</div><div class="lbl" style="margin-top:12px">Ağız</div><div class="avb-grid">${AVB.mouth.map(([k, t]) => thumb({ mouth: k }, o.mouth === k, t)).join('')}</div><div class="lbl" style="margin-top:12px">Sakal ve bıyık</div><div class="avb-grid">${AVB.beard.map(([k, t]) => thumb({ beard: k }, o.beard === k, t)).join('')}</div>`;
+    if (tab === 'gozluk') h = `<div class="avb-grid">${AVB.glasses.map(([k, t]) => thumb({ glasses: k }, o.glasses === k, t)).join('')}</div>`;
+    if (tab === 'kiyafet') h = `<div class="avb-grid">${AVB.cloth.map(([k, t]) => thumb({ cloth: k }, o.cloth === k, t)).join('')}</div><div class="lbl" style="margin-top:12px">Renk</div>${sw('clothC', AVB.col)}`;
+    if (tab === 'aksesuar') h = `<div class="avb-grid">${AVB.hat.map(([k, t]) => thumb({ hat: k }, o.hat === k, t)).join('')}${thumb({ ear: o.ear === '1' ? '0' : '1' }, o.ear === '1', 'Küpe')}</div>` + (o.hat !== 'yok' ? `<div class="lbl" style="margin-top:12px">Renk</div>${sw('hatC', AVB.col)}` : '');
+    if (tab === 'arka') h = `<div class="lbl">Arka plan</div>${sw('bg', AVB.bg)}`;
+    el.querySelector('#avb-body').innerHTML = h;
+  };
+  el.querySelector('#avb-tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; draw(); };
+  el.querySelector('#avb-body').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; Object.assign(o, JSON.parse(b.dataset.p)); draw(); };
+  el.querySelector('#avb-rnd').onclick = () => {
+    const pick = a => a[Math.floor(Math.random() * a.length)], keys = x => Object.keys(x);
+    o = { skin: pick(keys(AVB.skin)), hair: pick(AVB.hair)[0], hairC: pick(keys(AVB.hairC).slice(0, 6)), expr: pick(AVB.expr)[0], mouth: pick(AVB.mouth)[0], glasses: Math.random() < .6 ? 'yok' : pick(AVB.glasses)[0], beard: Math.random() < .75 ? 'yok' : pick(AVB.beard)[0], cloth: pick(AVB.cloth)[0], clothC: pick(keys(AVB.col)), hat: Math.random() < .6 ? 'yok' : pick(AVB.hat)[0], hatC: pick(keys(AVB.col)), bg: pick(keys(AVB.bg)), ear: Math.random() < .3 ? '1' : '0', scarf: pick(keys(AVB.scarfCol)), scarfP: pick(AVB.scarfP)[0] };
+    draw();
+  };
+  el.querySelector('#avb-save').onclick = async () => {
+    const b = el.querySelector('#avb-save'); b.disabled = true;
+    const code = avbCode(o), r = await S.c.rpc('set_avatar_code', { p_code: code });
+    if (r.error) { b.disabled = false; toast(sbMsg(r.error), 'bad'); return; }
+    S.me.avatar = code; ls.set('ubaden_avb_done_' + S.uid, 1); closeSheet(); renderHome(); if (U.loaded) renderUba(); toast('Avatarın hazır!', 'ok');
+  };
+  draw();
 }
 
 /* ---- ikonlar: jeton, alev, kalkan ---- */
@@ -1266,6 +1420,8 @@ function renderHome() {
   renderPlan();
   renderRevCard();
   iosHint();
+  const ab = $('avb-bar'); if (ab) ab.innerHTML = String(S.me.avatar || '').startsWith('c1:') || ls.get('ubaden_avb_done_' + S.uid) ? '' : `<div class="avb-inv"><span class="avb-me">${avbSVG(Object.assign({}, AVB.def, { hair: 'atkuyrugu', mouth: 'sirit', expr: 'mutlu', clothC: 'mor', bg: 'pembe' }), true)}</span><span class="t"><b>Kendi avatarını yap</b><small>Ten, saç, gözlük, kıyafet · ücretsiz</small></span><button class="btn btn-pri" id="avb-go">Yap</button><button class="x" id="avb-x" aria-label="Kapat">✕</button></div>`;
+  if ($('avb-go')) { $('avb-go').onclick = avatarBuilder; $('avb-x').onclick = () => { ls.set('ubaden_avb_done_' + S.uid, 1); $('avb-bar').innerHTML = ''; }; }
 }
 function renderPlan() {
   const list = $('plan-list');
@@ -2104,7 +2260,8 @@ function shopHTML() {
   <div class="sec"><div class="h2">Seri kalkanı</div><div class="card row" style="gap:12px">${shieldIco(40)}
     <div style="flex:1"><b>Elinde ${w.shields || 0} kalkan</b><p class="small mut">Bir gün dalış yapamazsan serini otomatik korur. Ayda en fazla 2 tane alınır.</p></div>
     <button class="btn btn-soft" id="buy-shield" style="width:auto;padding:0 14px;height:44px;font-size:13.5px">${coinIco(17)} 60</button></div></div>
-  ${[['Hayvan avatarlar', U.avatars.filter(a => !AVS[a.id].ch)], ['Karakter avatarlar', U.avatars.filter(a => AVS[a.id].ch)]].filter(x => x[1].length).map(([t, list]) => `<div class="sec"><div class="h2">${t}</div><div class="grid4">${list.map(a => {
+  <div class="sec"><div class="h2">Avatarın</div><div class="card avb-card"><span class="avb-me">${avatar(S.me.avatar, 64)}</span><div style="flex:1;min-width:0"><b>Kendine benzeyen avatarı yap</b><p class="small mut">Ten, saç, gözlük, kıyafet… Tamamen ücretsiz.</p></div><button class="btn btn-pri" id="avb-open" style="width:auto;padding:0 14px;height:42px;font-size:13.5px">${String(S.me.avatar || '').startsWith('c1:') ? 'Düzenle' : 'Oluştur'}</button></div></div>
+  ${[['Özel avatarlar · hayvanlar', U.avatars.filter(a => !AVS[a.id].ch)], ['Özel avatarlar · karakterler', U.avatars.filter(a => AVS[a.id].ch)]].filter(x => x[1].length).map(([t, list]) => `<div class="sec"><div class="h2">${t}</div><div class="grid4">${list.map(a => {
     const own = U.ownedAv.includes(a.id), on = S.me.avatar === a.id;
     return `<button class="item${on ? ' on' : ''}" data-av="${a.id}" style="padding:8px 4px">${avatar(a.id, 46)}${on ? '<small class="ok">Seçili</small>' : own ? '<small class="ok">Sende</small>' : a.price ? `<small class="pr">${coinIco(13)} ${a.price}</small>` : '<small class="ok">Ücretsiz</small>'}</button>`;
   }).join('')}</div></div>`).join('')}
@@ -2114,6 +2271,7 @@ $('u-body').addEventListener('click', async e => {
   const it = e.target.closest('[data-item]'), av = e.target.closest('[data-av]');
   if (it) return itemTap(it.dataset.item);
   if (av) return avTap(av.dataset.av);
+  if (e.target.closest('#avb-open')) return avatarBuilder();
   if (e.target.closest('#buy-shield')) return buyShield();
   if (e.target.closest('#acc-clear')) {
     const r = await S.c.rpc('equip_accessory', { p_id: '' });
@@ -2470,7 +2628,8 @@ function editProfile() {
   const el = sheet('Profili düzenle', `<label class="lbl" for="ep-u">Kullanıcı adın</label><div style="position:relative"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700">@</span><input class="inp" id="ep-u" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" style="padding-left:32px" /></div><p class="note" id="ep-u-note">Harf, rakam ve _ (3-20 karakter).</p>
     <div class="fld"><label class="lbl" for="ep-n">Adın</label><input class="inp" id="ep-n" maxlength="26" /></div>
     <div class="fld"><label class="lbl" for="ep-b">Hakkında (en fazla 160 karakter)</label><textarea class="inp" id="ep-b" maxlength="160" rows="3" style="height:auto;padding:12px;resize:none"></textarea></div>
-    <p class="note">Avatarını Mağaza sekmesinden değiştirebilirsin.</p><button class="btn btn-pri" id="ep-go" style="margin-top:14px">Kaydet</button>`);
+    <button class="btn btn-soft" id="ep-av" style="margin-top:12px">${avatar(p.avatar, 28)} Avatarını oluştur</button><button class="btn btn-pri" id="ep-go" style="margin-top:14px">Kaydet</button>`);
+  $('ep-av').onclick = avatarBuilder;
   $('ep-u').value = p.username || ''; $('ep-n').value = p.display_name || ''; $('ep-b').value = p.bio || '';
   let free = true, ut = null;
   $('ep-u').addEventListener('input', () => {
@@ -3165,7 +3324,16 @@ function saveAccount() {
     <div class="fld"><label class="lbl" for="sa-user">Kullanıcı adı</label><input class="inp" id="sa-user" maxlength="20" autocapitalize="off" autocomplete="username" placeholder="ornek_kullanici" /><p class="note" id="sa-note">Harf, rakam ve _ (3-20 karakter).</p></div>
     <div class="fld"><label class="lbl" for="sa-name">Adın</label><input class="inp" id="sa-name" maxlength="26" placeholder="Ör. Deniz" /></div>
     <div class="fld"><label class="lbl" for="sa-email">E-posta</label><input class="inp" id="sa-email" type="email" autocomplete="email" placeholder="ornek@mail.com" /><p class="note">E-postana bir doğrulama bağlantısı gelecek. Bağlantıya dokununca şifreni belirleyeceksin.</p></div>
-    <button class="btn btn-pri" id="sa-go" style="margin-top:14px">Doğrulama bağlantısı gönder</button>`);
+    <button class="btn btn-pri" id="sa-go" style="margin-top:14px">Doğrulama bağlantısı gönder</button>
+    <div class="or-line"><span>ya da</span></div>
+    <button class="btn btn-ghost" id="sa-login">Zaten hesabım var · Giriş yap</button>`);
+  $('sa-login').onclick = () => {
+    const c = sheet('Hesabına giriş yap', `<p class="mut">Var olan hesabınla giriş yapınca o hesabın dalışları, Uba'sı ve jetonları açılır.</p>
+      <div class="card" style="margin-top:12px;background:#FFF8E6;box-shadow:none"><p class="small" style="color:#8A5A00"><b>Dikkat:</b> Misafir olarak yaptığın dalışlar ve kazandığın jetonlar var olan hesabına aktarılmaz. Onları korumak istiyorsan bunun yerine yeni bir e-postayla "Hesabını kaydet"i kullan.</p></div>
+      <button class="btn btn-pri" id="gl-go" style="margin-top:14px">Giriş ekranına geç</button><button class="btn" id="gl-back" style="margin-top:6px;color:var(--mut)">Vazgeç</button>`);
+    c.querySelector('#gl-back').onclick = saveAccount;
+    c.querySelector('#gl-go').onclick = async () => { if (D) { toast('Önce dalışı bitir.'); return; } ls.set('ubaden_auth_mode', 'login'); try { await S.c.auth.signOut(); } catch (_) {} ls.del(DIVE_KEY); location.reload(); };
+  };
   if (!/^misafir_/.test(p.username)) $('sa-user').value = p.username;
   if (p.display_name && p.display_name !== 'Uba Dostu') $('sa-name').value = p.display_name;
   let ut = null;
@@ -3352,7 +3520,8 @@ async function boot() {
     if (sess) { S.uid = sess.user.id; S.user = sess.user; await enter(); return; }
   } catch (e) { toast(sbMsg(e), 'bad'); }
   $('boot').classList.add('hidden');
-  showAuth('signup');
+  const am = ls.get('ubaden_auth_mode'); ls.del('ubaden_auth_mode');
+  showAuth(am === 'login' ? 'login' : 'signup');
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();
