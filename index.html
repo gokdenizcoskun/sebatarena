@@ -367,6 +367,7 @@ body.guest #room-join,body.guest #room-new{display:none}
 .avb-op.on{border-color:var(--pri);background:var(--soft)}
 .avb-op span{display:block;width:58px;height:58px}.avb-op svg{width:100%;height:100%;display:block}
 .avb-op small{font-size:10.5px;font-weight:700;color:var(--mut);line-height:1.15;text-align:center}
+.avb-op.zm span{overflow:hidden;border-radius:50%}.avb-op.zm svg{transform:scale(2.1);transform-origin:50% 44%}.avb-op.zf svg{transform:scale(1.7);transform-origin:50% 56%}
 .avb-dots{display:flex;flex-wrap:wrap;gap:10px}
 .avb-dot{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .avb-dot.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pri)}
@@ -1185,24 +1186,40 @@ function avatar(id, size = 40, dot = '') {
 }
 
 /* =====================================================================
-   AVATAR OLUŞTURUCU · kod: "c1:" + 14 parça (nokta ile)
+   AVATAR OLUŞTURUCU · kod: "c1:" + 22 parça (nokta ile; eski kodlar da açılır)
 ===================================================================== */
 const AVB = {
-  skin: { a: ['#FFDCC2', '#F2C2A0'], b: ['#F5C9A0', '#E4AE82'], c: ['#E2A878', '#CE905F'], d: ['#C07E52', '#A9693F'], e: ['#8D5634', '#774528'], f: ['#5E3A24', '#4C2E1B'] },
-  hairC: { siyah: '#2A2324', kahve: '#5A3A26', kestane: '#8A4E2B', sari: '#E8B94A', kizil: '#C4562E', gri: '#B9BCC4', mavi: '#3D7FF0', pembe: '#FF7FB0' },
+  skin: { g: ['#FFE8DA', '#F4CDB8'], a: ['#FFDCC2', '#F2C2A0'], b: ['#F5C9A0', '#E4AE82'], h: ['#E9BA8C', '#D6A070'], c: ['#E2A878', '#CE905F'], d: ['#C07E52', '#A9693F'], e: ['#8D5634', '#774528'], f: ['#5E3A24', '#4C2E1B'] },
+  hairC: { siyah: '#2A2324', kahve: '#5A3A26', kestane: '#8A4E2B', bal: '#B98A4E', sari: '#E8B94A', platin: '#EFE2BE', kizil: '#C4562E', bordo: '#7E2639', gri: '#B9BCC4', beyaz: '#EDEDEF', mavi: '#3D7FF0', pembe: '#FF7FB0', mor: '#8E6BE8' },
   col: { mavi: '#3D7FF0', mor: '#7C5CFF', pembe: '#FF7FB0', kirmizi: '#E5484D', turuncu: '#FF8A3D', sari: '#FFC83D', yesil: '#22C55E', turkuaz: '#14A89A', lacivert: '#1F2337', gri: '#8A94A8', beyaz: '#F2F4F7' },
   scarfCol: { pudra: '#F4B6C2', gulkurusu: '#C07A86', bordo: '#8C2F45', lila: '#B9A4F0', mor: '#7C5CFF', lacivert: '#1F2D5A', mavi: '#3D7FF0', bebekmavi: '#A9CCF5', mint: '#9FDCC8', haki: '#7C8A5A', zumrut: '#14866E', hardal: '#D9A21B', bej: '#E6D2B5', kahve: '#7A5236', gri: '#9AA1AE', siyah: '#23232B', beyaz: '#F2F4F7', mercan: '#FF7A6B' },
+  eyeC: { siyah: '#2B2B33', kahve: '#5B3A22', ela: '#8B6A2C', yesil: '#3E8A55', mavi: '#3D86D8', gri: '#7E8C9C' },
   bg: { mavi: '#D6E8FF', pembe: '#FFE1EC', yesil: '#DDF6E4', turuncu: '#FFE4D6', sari: '#FFF4D6', mor: '#F1E8FF', turkuaz: '#DDF6F3', gri: '#E8ECF4' },
-  hair: [['kisa', 'Kısa'], ['yan', 'Yana taralı'], ['kakul', 'Kâkül'], ['diken', 'Diken'], ['kivircik', 'Kıvırcık'], ['afro', 'Afro'], ['dalgali', 'Dalgalı'], ['uzun', 'Uzun'], ['atkuyrugu', 'At kuyruğu'], ['topuz', 'Topuz'], ['orgu', 'Örgü'], ['basortusu', 'Başörtüsü'], ['kel', 'Kel']],
+  hair: [['kazima', 'Sıfır numara'], ['asker', 'Asker tıraşı'], ['kisa', 'Kısa'], ['yan', 'Yana taralı'], ['arkaya', 'Arkaya taralı'], ['fonlu', 'Fönlü'], ['kakul', 'Kâkül'], ['ortadan', 'Ortadan ayrık'], ['dagnik', 'Dağınık'], ['diken', 'Diken'], ['mohikan', 'Mohikan'], ['kivircik', 'Kıvırcık'], ['afro', 'Afro'], ['acik', 'Açık alın'], ['kel', 'Kel'], ['etopuz', 'Erkek topuzu'], ['kut', 'Küt'], ['omuz', 'Omuz boyu'], ['dalgali', 'Dalgalı'], ['uzun', 'Uzun'], ['percem', 'Perçemli'], ['kuzun', 'Uzun kıvırcık'], ['atkuyrugu', 'At kuyruğu'], ['topuz', 'Topuz'], ['ikitopuz', 'İki topuz'], ['orgu', 'Örgü'], ['yanorgu', 'Yan örgü'], ['rasta', 'Rasta'], ['basortusu', 'Başörtüsü']],
+  face: [['oval', 'Oval'], ['yuv', 'Yuvarlak'], ['uzun', 'Uzun'], ['kare', 'Kare'], ['kalp', 'Kalp'], ['armut', 'Geniş çene'], ['elmas', 'Elmas']],
   expr: [['acik', 'Açık'], ['mutlu', 'Mutlu'], ['kirp', 'Göz kırp']],
+  eyeS: [['yuv', 'Yuvarlak'], ['iri', 'İri'], ['badem', 'Badem'], ['mahmur', 'Mahmur'], ['ince', 'İnce']],
+  brow: [['normal', 'Normal'], ['kalin', 'Kalın'], ['ince', 'İnce'], ['duz', 'Düz'], ['yay', 'Kavisli'], ['catik', 'Çatık']],
+  nose: [['kucuk', 'Küçük'], ['yuv', 'Yuvarlak'], ['uzun', 'Uzun'], ['genis', 'Geniş']],
   mouth: [['gulum', 'Gülümseme'], ['sirit', 'Sırıtma'], ['yan', 'Yan gülüş'], ['o', 'Şaşkın']],
+  mark: [['yok', 'Yok'], ['cil', 'Çil'], ['ben', 'Yanakta ben'], ['dben', 'Dudakta ben'], ['gamze', 'Gamze']],
   glasses: [['yok', 'Yok'], ['kalp', 'Kalbimin gözlüğü'], ['yuvarlak', 'Yuvarlak'], ['kare', 'Kare'], ['gunes', 'Güneş']],
-  beard: [['yok', 'Yok'], ['kirli', 'Kirli sakal'], ['biyik', 'Bıyık'], ['tam', 'Sakal']],
+  beard: [['yok', 'Yok'], ['kirli', 'Kirli sakal'], ['kisa', 'Kısa sakal'], ['tam', 'Dolgun sakal'], ['uzun', 'Uzun sakal'], ['keci', 'Keçi sakalı'], ['cene', 'Çene hattı'], ['favori', 'Favori'], ['biyik', 'Bıyık'], ['pala', 'Pala bıyık'], ['ince', 'İnce bıyık']],
   cloth: [['tisort', 'Tişört'], ['kapusonlu', 'Kapüşonlu'], ['gomlek', 'Gömlek'], ['kazak', 'Kazak'], ['forma', 'Forma']],
   hat: [['yok', 'Yok'], ['kep', 'Kep'], ['bere', 'Bere'], ['kulaklik', 'Kulaklık']],
   scarfP: [['duz', 'Düz'], ['puan', 'Puantiyeli'], ['cicek', 'Çiçekli'], ['cizgi', 'Çizgili'], ['ekose', 'Ekose'], ['baklava', 'Geometrik'], ['yaprak', 'Yapraklı']],
-  KEYS: ['skin', 'hair', 'hairC', 'expr', 'mouth', 'glasses', 'beard', 'cloth', 'clothC', 'hat', 'hatC', 'bg', 'ear', 'scarf', 'scarfP'],
-  def: { skin: 'b', hair: 'kisa', hairC: 'kahve', expr: 'acik', mouth: 'gulum', glasses: 'yok', beard: 'yok', cloth: 'tisort', clothC: 'mavi', hat: 'yok', hatC: 'kirmizi', bg: 'mavi', ear: '0', scarf: 'mor', scarfP: 'duz' }
+  /* yüz şekli: [tepe y, genişlik (yarım), sağ yarının eğrileri (100'e göre)] */
+  FACE: {
+    oval: [42, 50, [[32, 42, 50, 62, 50, 96], [50, 128, 28, 140, 0, 140]]],
+    yuv: [42, 56, [[38, 42, 56, 60, 56, 98], [56, 132, 34, 142, 0, 142]]],
+    uzun: [38, 44, [[28, 38, 44, 58, 44, 98], [44, 136, 24, 152, 0, 152]]],
+    kare: [42, 52, [[36, 42, 52, 56, 52, 90], [52, 120, 52, 132, 44, 138], [34, 143, 16, 143, 0, 143]]],
+    kalp: [42, 53, [[38, 42, 54, 58, 53, 88], [50, 114, 18, 140, 0, 148]]],
+    armut: [44, 50, [[24, 44, 42, 62, 48, 94], [56, 128, 38, 144, 0, 144]]],
+    elmas: [44, 53, [[20, 44, 38, 56, 53, 94], [50, 120, 18, 144, 0, 148]]]
+  },
+  KEYS: ['skin', 'hair', 'hairC', 'expr', 'mouth', 'glasses', 'beard', 'cloth', 'clothC', 'hat', 'hatC', 'bg', 'ear', 'scarf', 'scarfP', 'face', 'eyeS', 'eyeC', 'lash', 'brow', 'nose', 'mark'],
+  def: { skin: 'b', hair: 'kisa', hairC: 'kahve', expr: 'acik', mouth: 'gulum', glasses: 'yok', beard: 'yok', cloth: 'tisort', clothC: 'mavi', hat: 'yok', hatC: 'kirmizi', bg: 'mavi', ear: '0', scarf: 'mor', scarfP: 'duz', face: 'oval', eyeS: 'yuv', eyeC: 'siyah', lash: '0', brow: 'normal', nose: 'kucuk', mark: 'yok' }
 };
 function avbParse(code) {
   const parts = String(code || '').replace(/^c1:/, '').split('.'), o = Object.assign({}, AVB.def);
@@ -1211,102 +1228,215 @@ function avbParse(code) {
 }
 function avbCode(o) { return 'c1:' + AVB.KEYS.map(k => String(o[k] ?? AVB.def[k]).replace(/[^a-z0-9]/g, '')).join('.'); }
 function avbShade(hex) { const n = parseInt(hex.slice(1), 16); const f = v => Math.round(v * 0.8); return '#' + ((1 << 24) + (f(n >> 16) << 16) + (f((n >> 8) & 255) << 8) + f(n & 255)).toString(16).slice(1); }
+function avbFacePath(fd) {
+  const [top, , segs] = fd; let d = `M100,${top}`, prev = [0, top];
+  const ends = [];
+  for (const g of segs) { d += ` C${100 + g[0]},${g[1]} ${100 + g[2]},${g[3]} ${100 + g[4]},${g[5]}`; ends.push([prev, g]); prev = [g[4], g[5]]; }
+  for (let i = ends.length - 1; i >= 0; i--) { const [p, g] = ends[i]; d += ` C${100 - g[2]},${g[3]} ${100 - g[0]},${g[1]} ${100 - p[0]},${p[1]}`; }
+  return d + 'Z';
+}
+function avbHair(H, hc, hs, sk) {
+  const L = { b: '', m: '', f: '' }, P = (d, f = hc, x = '') => `<path d="${d}" fill="${f}"${x}/>`;
+  const mir = s => s + `<g transform="matrix(-1,0,0,1,200,0)">${s}</g>`;
+  const longBack = 'M46,96 C40,40 160,40 154,96 L160,170 C140,182 60,182 40,170Z';
+  const capF = 'M48,96 C44,48 72,34 100,34 C128,34 156,48 152,96 C144,72 124,62 100,62 C76,62 56,72 48,96Z';
+  const sidePart = 'M48,100 C42,50 72,34 102,34 C132,34 158,52 152,100 C148,80 140,66 128,60 C112,70 84,72 62,70 C54,78 50,88 48,100Z';
+  switch (H) {
+    case 'kisa': L.f = P('M50,92 C46,52 70,36 100,36 C132,36 154,52 150,92 C144,74 128,64 112,64 C104,70 84,72 70,68 C60,72 54,80 50,92Z'); break;
+    case 'yan': L.f = P('M50,96 C44,50 76,34 104,36 C136,38 156,58 150,96 C146,76 138,66 126,60 C110,74 82,74 60,68 C54,76 52,84 50,96Z'); break;
+    case 'kakul': L.f = P('M48,98 C44,48 72,34 100,34 C128,34 156,48 152,98 L148,82 C130,80 70,80 52,82Z'); break;
+    case 'diken': L.f = P('M52,90 L48,56 L66,64 L66,36 L84,52 L94,28 L106,50 L122,30 L126,56 L146,44 L144,70 L154,80 C140,70 120,64 100,64 C80,64 62,72 52,90Z'); break;
+    case 'kivircik': L.f = [[58, 62], [72, 48], [90, 40], [110, 40], [128, 48], [142, 62], [148, 80], [52, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="${hc}"/>`).join(''); break;
+    case 'afro':
+      L.b = `<circle cx="100" cy="74" r="62" fill="${hc}"/>` + [[46, 70], [154, 70], [60, 36], [140, 36], [100, 22], [50, 104], [150, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="${hc}"/>`).join('');
+      L.f = [[62, 58], [82, 46], [104, 44], [124, 48], [140, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="${hc}"/>`).join(''); break;
+    case 'dalgali':
+      L.b = P('M48,96 C40,40 160,40 152,96 C164,120 158,146 146,150 C140,138 60,138 54,150 C42,146 36,120 48,96Z');
+      L.f = P('M50,100 C44,48 74,36 100,36 C130,36 156,52 150,100 C142,84 136,70 120,64 C108,74 90,74 80,66 C66,72 56,84 50,100Z'); break;
+    case 'uzun': L.b = P(longBack); L.f = P('M50,100 C44,50 72,36 100,36 C128,36 156,50 150,100 C146,74 132,62 100,62 C86,70 66,78 50,100Z'); break;
+    case 'atkuyrugu':
+      L.b = P('M142,70 C176,80 180,130 160,160 C150,140 146,110 136,90Z');
+      L.f = P('M50,94 C46,50 72,36 100,36 C130,36 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z') + `<circle cx="142" cy="72" r="6" fill="#FF6E5E"/>`; break;
+    case 'topuz': L.f = `<circle cx="100" cy="30" r="20" fill="${hc}"/>` + P('M50,94 C46,50 72,38 100,38 C130,38 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z'); break;
+    case 'orgu':
+      L.b = [50, 150].map(x => [0, 1, 2, 3].map(i => `<ellipse cx="${x}" cy="${112 + i * 17}" rx="10" ry="11" fill="${hc}"/>`).join('') + `<circle cx="${x}" cy="178" r="5" fill="#FF6E5E"/>`).join('');
+      L.f = P('M50,100 C44,52 72,36 100,36 C128,36 156,52 150,100 C142,72 126,62 100,60 C74,62 58,72 50,100Z') + `<path d="M100,38 L100,60" stroke="${hs}" stroke-width="3"/>`; break;
+    case 'kel': L.f = `<ellipse cx="80" cy="58" rx="12" ry="6" fill="#fff" opacity=".35" transform="rotate(-20 80 58)"/>`; break;
+    case 'kazima': L.f = P('M50,94 C46,52 70,38 100,38 C130,38 154,52 150,94 C148,76 140,66 126,62 Q100,57 74,62 C60,66 52,76 50,94Z', hc, ' opacity=".6"'); break;
+    case 'asker':
+      L.f = mir(P('M50,96 C48,74 54,64 64,60 L66,80 C58,82 53,88 50,96Z', hc, ' opacity=".55"')) + P('M58,74 C56,44 78,34 100,34 C122,34 144,44 142,74 C132,63 118,59 100,59 C82,59 68,63 58,74Z'); break;
+    case 'arkaya':
+      L.f = P('M50,90 C46,46 74,32 100,32 C128,32 154,46 150,90 C146,70 132,58 100,56 C70,58 56,70 50,90Z') + `<path d="M72,48 Q100,40 128,48 M64,60 Q100,48 136,60" fill="none" stroke="${hs}" stroke-width="2.5" stroke-linecap="round"/>`; break;
+    case 'fonlu':
+      L.f = P('M50,92 C44,60 62,42 82,38 C90,20 132,16 146,38 C156,52 154,72 150,92 C144,74 132,64 116,62 C96,70 68,70 50,92Z') + `<path d="M92,34 Q116,22 140,40" fill="none" stroke="${hs}" stroke-width="2.5" stroke-linecap="round"/>`; break;
+    case 'ortadan': L.f = P('M50,102 C42,52 70,36 100,36 C130,36 158,52 150,102 C146,80 136,66 116,60 C108,62 102,58 100,52 C98,58 92,62 84,60 C64,66 54,80 50,102Z'); break;
+    case 'dagnik': L.f = P('M48,96 C40,60 56,40 72,38 C70,28 86,24 92,32 C98,20 118,22 118,34 C130,26 148,36 144,48 C158,54 156,78 152,96 C146,78 140,70 132,66 C128,76 116,72 112,62 C104,72 88,70 84,62 C76,72 60,74 48,96Z'); break;
+    case 'mohikan':
+      L.f = P('M50,94 C46,56 70,40 100,40 C130,40 154,56 150,94 C146,74 130,64 100,62 C70,64 54,74 50,94Z', hc, ' opacity=".35"') + P('M88,66 C82,44 86,16 100,10 C114,16 118,44 112,66 Q100,60 88,66Z'); break;
+    case 'acik':
+      L.b = mir(P('M38,110 C32,72 44,50 64,44 L72,110Z'));
+      L.f = P('M50,94 C46,56 70,40 100,40 C130,40 154,56 150,94 C146,74 130,64 100,62 C70,64 54,74 50,94Z', hc, ' opacity=".18"') + mir(P('M50,100 C46,78 50,62 60,54 C62,64 60,76 57,86 C55,92 52,96 50,100Z')); break;
+    case 'etopuz':
+      L.b = `<circle cx="100" cy="28" r="14" fill="${hc}"/><path d="M90,36 Q100,41 110,36" fill="none" stroke="${hs}" stroke-width="3"/>`;
+      L.f = P('M50,92 C46,48 74,36 100,36 C128,36 154,48 150,92 C146,72 132,60 100,58 C70,60 56,72 50,92Z'); break;
+    case 'kut':
+      L.b = P('M40,100 C34,36 166,36 160,100 L162,136 C150,142 50,142 38,136Z');
+      L.f = P('M48,98 C44,46 72,32 100,32 C128,32 156,46 152,98 C152,86 151,78 150,70 Q100,62 50,70 C49,78 48,86 48,98Z'); break;
+    case 'omuz': L.b = P('M42,96 C36,38 164,38 158,96 L162,158 C140,166 60,166 38,158Z'); L.f = P(sidePart); break;
+    case 'percem': L.b = P(longBack); L.f = P('M48,100 C42,48 74,34 100,34 C130,34 156,50 152,100 C148,78 138,64 124,58 C112,76 84,86 60,84 C54,88 50,94 48,100Z'); break;
+    case 'kuzun':
+      L.b = [70, 88, 106, 124, 142, 160].map(y => [44, 156].map(x => `<circle cx="${x}" cy="${y}" r="18" fill="${hc}"/>`).join('') + `<circle cx="${y < 100 ? 100 : 66}" cy="${y}" r="20" fill="${hc}"/><circle cx="134" cy="${y}" r="20" fill="${hc}"/>`).join('') + `<circle cx="100" cy="66" r="50" fill="${hc}"/>`;
+      L.f = [[58, 62], [72, 48], [90, 40], [110, 40], [128, 48], [142, 62], [148, 80], [52, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="${hc}"/>`).join(''); break;
+    case 'ikitopuz':
+      L.b = `<circle cx="58" cy="40" r="18" fill="${hc}"/><circle cx="142" cy="40" r="18" fill="${hc}"/>`;
+      L.f = P('M50,94 C46,50 72,38 100,38 C130,38 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z') + `<path d="M100,40 L100,60" stroke="${hs}" stroke-width="3"/>`; break;
+    case 'yanorgu':
+      L.b = P('M44,100 C38,44 162,44 156,100 L152,122 L48,122Z');
+      L.m = [0, 1, 2, 3, 4].map(i => `<ellipse cx="${148 - i * 3}" cy="${116 + i * 14}" rx="10.5" ry="9" fill="${hc}"/><path d="M${140 - i * 3},${118 + i * 14} Q${148 - i * 3},${112 + i * 14} ${156 - i * 3},${118 + i * 14}" fill="none" stroke="${hs}" stroke-width="2"/>`).join('') + `<circle cx="133" cy="184" r="5" fill="#FF6E5E"/>`;
+      L.f = P(sidePart); break;
+    case 'rasta':
+      L.b = [42, 53, 64, 136, 147, 158].map((x, i) => `<rect x="${x - 5.5}" y="60" width="11" height="${110 + (i % 3) * 8}" rx="5.5" fill="${i % 2 ? hs : hc}"/>`).join('') + P('M46,100 C40,40 160,40 154,100Z');
+      L.f = P(capF) + [52, 148].map(x => `<rect x="${x - 5}" y="72" width="10" height="56" rx="5" fill="${hc}"/>`).join('') + `<path d="M70,50 L72,62 M86,42 L88,60 M100,40 L100,60 M114,42 L112,60 M130,50 L128,62" stroke="${hs}" stroke-width="2.4" stroke-linecap="round"/>`; break;
+  }
+  return L;
+}
 function avbSVG(o, round) {
-  const sk = AVB.skin[o.skin] || AVB.skin.b, hc = AVB.hairC[o.hairC] || AVB.hairC.kahve, bg = AVB.bg[o.bg] || AVB.bg.mavi;
+  const sk = AVB.skin[o.skin] || AVB.skin.b, hc = AVB.hairC[o.hairC] || AVB.hairC.kahve, hs = avbShade(hc), bg = AVB.bg[o.bg] || AVB.bg.mavi;
   const c = AVB.col[o.clothC] || AVB.col.mavi, sc0 = AVB.scarfCol[o.scarf] || AVB.col[o.scarf] || AVB.col.mor, hatc = AVB.col[o.hatC] || AVB.col.kirmizi, H = o.hair, I = '#2B2B33', n = ++avN;
+  const fd = AVB.FACE[o.face] || AVB.FACE.oval, fw = fd[1], ch = fd[2][fd[2].length - 1][5], FP = avbFacePath(fd), k = fw / 50;
+  const sc = (g) => `<g transform="matrix(${k},0,0,1,${(100 - 100 * k).toFixed(2)},0)">${g}</g>`;
+  const scarfOn = H === 'basortusu';
   const light = (() => { const v = parseInt(sc0.slice(1), 16); return ((v >> 16) * 299 + ((v >> 8) & 255) * 587 + (v & 255) * 114) / 1000 > 165; })();
   const mo = light ? 'rgba(40,30,60,.28)' : 'rgba(255,255,255,.55)', mo2 = light ? 'rgba(255,255,255,.85)' : 'rgba(255,215,90,.8)';
-  const P = { puan: `<circle cx="6" cy="6" r="2.6" fill="${mo}"/><circle cx="18" cy="18" r="2.6" fill="${mo}"/>`,
+  const PT = { puan: `<circle cx="6" cy="6" r="2.6" fill="${mo}"/><circle cx="18" cy="18" r="2.6" fill="${mo}"/>`,
     cicek: `<g transform="translate(12 12)">${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 3.6).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 3.6).toFixed(1)}" r="2.6" fill="${mo}"/>`).join('')}<circle r="1.8" fill="${mo2}"/></g><circle cx="1" cy="1" r="1.4" fill="${mo}"/>`,
     cizgi: `<path d="M-6,6 L6,-6 M0,24 L24,0 M18,30 L30,18" stroke="${mo}" stroke-width="4"/>`,
     ekose: `<path d="M0,6 H24 M6,0 V24" stroke="${mo}" stroke-width="3"/><path d="M0,16 H24 M16,0 V24" stroke="${mo2}" stroke-width="1.2" opacity=".7"/>`,
     baklava: `<path d="M12,2 L20,12 L12,22 L4,12Z" fill="none" stroke="${mo}" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="${mo2}"/>`,
     yaprak: `<path d="M6,16 Q6,6 16,4 Q16,14 6,16Z" fill="${mo}"/><path d="M6,16 L14,6" stroke="${mo2}" stroke-width=".8"/>` };
-  const sc = o.hair === 'basortusu' && P[o.scarfP] ? `url(#sp${n})` : sc0;
-  let s = (sc !== sc0 ? `<defs><pattern id="sp${n}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${sc0}"/>${P[o.scarfP]}</pattern></defs>` : '') + (round ? `<circle cx="100" cy="100" r="100" fill="${bg}"/>` : `<rect width="200" height="200" fill="${bg}"/>`);
-  if (H === 'uzun') s += `<path d="M46,96 C40,40 160,40 154,96 L160,170 C140,182 60,182 40,170Z" fill="${hc}"/>`;
-  if (H === 'dalgali') s += `<path d="M48,96 C40,40 160,40 152,96 C164,120 158,146 146,150 C140,138 60,138 54,150 C42,146 36,120 48,96Z" fill="${hc}"/>`;
-  if (H === 'atkuyrugu') s += `<path d="M142,70 C176,80 180,130 160,160 C150,140 146,110 136,90Z" fill="${hc}"/>`;
-  if (H === 'orgu') s += [50, 150].map(x => [0, 1, 2, 3].map(i => `<ellipse cx="${x}" cy="${112 + i * 17}" rx="10" ry="11" fill="${hc}"/>`).join('') + `<circle cx="${x}" cy="178" r="5" fill="#FF6E5E"/>`).join('');
-  if (H === 'basortusu') s += `<path d="M38,104 C36,30 164,30 162,104 C164,128 156,146 140,156 L60,156 C44,146 36,128 38,104Z" fill="${sc}"/>`;
-  if (H === 'afro') s += `<circle cx="100" cy="74" r="62" fill="${hc}"/>` + [[46, 70], [154, 70], [60, 36], [140, 36], [100, 22], [50, 104], [150, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="24" fill="${hc}"/>`).join('');
-  s += `<path d="M30,200 C30,160 60,146 100,146 C140,146 170,160 170,200Z" fill="${c}"/><rect x="88" y="128" width="24" height="24" rx="8" fill="${sk[1]}"/>`;
+  const sf = scarfOn && PT[o.scarfP] ? `url(#sp${n})` : sc0;
+  let s = `<defs>${sf !== sc0 ? `<pattern id="sp${n}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${sc0}"/>${PT[o.scarfP]}</pattern>` : ''}<clipPath id="fc${n}"><path d="${FP}"/></clipPath><clipPath id="lw${n}"><rect x="0" y="108" width="200" height="92"/></clipPath></defs>`;
+  s += round ? `<circle cx="100" cy="100" r="100" fill="${bg}"/>` : `<rect width="200" height="200" fill="${bg}"/>`;
+  const HL = scarfOn ? { b: '', m: '', f: '' } : avbHair(H, hc, hs, sk);
+  if (scarfOn) s += `<path d="M38,104 C36,30 164,30 162,104 C164,128 156,146 140,156 L60,156 C44,146 36,128 38,104Z" fill="${sf}"/>`;
+  if (HL.b) s += sc(HL.b);
+  // gövde
+  s += `<path d="M30,200 C30,160 60,146 100,146 C140,146 170,160 170,200Z" fill="${c}"/><rect x="88" y="${ch - 12}" width="24" height="${164 - ch}" rx="8" fill="${sk[1]}"/>`;
   const cd = avbShade(c);
   if (o.cloth === 'tisort') s += `<path d="M82,148 Q100,166 118,148" fill="${sk[1]}"/>`;
-  if (o.cloth === 'kapusonlu') s += `<path d="M56,156 C70,140 130,140 144,156 C130,166 70,166 56,156Z" fill="${cd}"/><path d="M86,150 Q100,166 114,150" fill="${sk[1]}"/><path d="M92,162 L90,186 M108,162 L110,186" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="90" cy="188" r="3" fill="#fff"/><circle cx="110" cy="188" r="3" fill="#fff"/>`;
+  if (o.cloth === 'kapusonlu') s += `<path d="M56,156 C70,140 130,140 144,156 C130,166 70,166 56,156Z" fill="${cd}"/><rect x="88" y="${ch - 12}" width="24" height="${164 - ch}" rx="8" fill="${sk[1]}"/><path d="M86,150 Q100,166 114,150" fill="${sk[1]}"/><path d="M92,162 L90,186 M108,162 L110,186" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="90" cy="188" r="3" fill="#fff"/><circle cx="110" cy="188" r="3" fill="#fff"/>`;
   if (o.cloth === 'gomlek') s += `<path d="M100,152 L80,146 L88,170Z M100,152 L120,146 L112,170Z" fill="${o.clothC === 'beyaz' ? '#C9D2E0' : '#fff'}"/><path d="M100,154 L100,200" stroke="${cd}" stroke-width="3"/><circle cx="100" cy="172" r="2.5" fill="${cd}"/><circle cx="100" cy="188" r="2.5" fill="${cd}"/>`;
   if (o.cloth === 'forma') s += `<path d="M84,148 Q100,162 116,148" fill="${sk[1]}"/><path d="M84,148 Q100,162 116,148" fill="none" stroke="#fff" stroke-width="4"/><text x="100" y="192" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="800" font-size="26" fill="${o.clothC === 'beyaz' ? '#1F2337' : '#fff'}">10</text>`;
   if (o.cloth === 'kazak') s += `<path d="M84,148 L100,172 L116,148" fill="${sk[1]}"/><path d="M84,148 L100,172 L116,148" fill="none" stroke="${cd}" stroke-width="5" stroke-linejoin="round"/>`;
-  if (H !== 'basortusu') s += `<ellipse cx="52" cy="98" rx="9" ry="12" fill="${sk[1]}"/><ellipse cx="148" cy="98" rx="9" ry="12" fill="${sk[1]}"/>`;
-  s += `<path d="M100,42 C132,42 150,62 150,96 C150,128 128,140 100,140 C72,140 50,128 50,96 C50,62 68,42 100,42Z" fill="${sk[0]}"/><path d="M122,46 C146,58 152,90 146,114 C142,128 130,138 116,140 C138,120 142,80 122,46Z" fill="${sk[1]}" opacity=".55"/>`;
-  if (o.ear === '1' && H !== 'basortusu') s += `<circle cx="52" cy="114" r="4.5" fill="#FFC83D"/><circle cx="148" cy="114" r="4.5" fill="#FFC83D"/>`;
-  if (o.beard === 'tam') s += `<path d="M56,104 C58,132 78,146 100,146 C122,146 142,132 144,104 C136,118 124,124 100,124 C76,124 64,118 56,104Z" fill="${hc}"/>`;
-  if (o.beard === 'biyik') s += `<path d="M84,114 Q92,108 100,113 Q108,108 116,114 Q108,120 100,116 Q92,120 84,114Z" fill="${hc}"/>`;
-  if (o.beard === 'kirli') s += `<path d="M58,108 C62,134 80,144 100,144 C120,144 138,134 142,108 C134,124 120,130 100,130 C80,130 66,124 58,108Z" fill="${hc}" opacity=".35"/>`;
+  if (HL.m) s += sc(HL.m);
+  // kulaklar + yüz
+  const ex = 100 - fw - 1, ex2 = 100 + fw + 1;
+  if (!scarfOn) s += `<ellipse cx="${ex + 3}" cy="98" rx="9" ry="12" fill="${sk[1]}"/><ellipse cx="${ex2 - 3}" cy="98" rx="9" ry="12" fill="${sk[1]}"/>`;
+  s += `<path d="${FP}" fill="${sk[0]}"/><g clip-path="url(#fc${n})"><ellipse cx="${100 + fw + 6}" cy="96" rx="24" ry="66" fill="${sk[1]}" opacity=".5"/></g>`;
+  if (o.ear === '1' && !scarfOn) s += `<circle cx="${ex + 2}" cy="114" r="4.5" fill="#FFC83D"/><circle cx="${ex2 - 2}" cy="114" r="4.5" fill="#FFC83D"/>`;
+  // ben, çil, gamze
+  const dk = '#4A3326';
+  if (o.mark === 'cil') s += [[66, 102], [72, 98], [75, 105], [62, 98], [70, 108], [134, 102], [128, 98], [125, 105], [138, 98], [130, 108], [95, 97], [105, 97]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${avbShade(sk[1])}" opacity=".75"/>`).join('');
+  if (o.mark === 'ben') s += `<circle cx="76" cy="116" r="2.4" fill="${dk}"/>`;
+  if (o.mark === 'dben') s += `<circle cx="113" cy="112" r="2" fill="${dk}"/>`;
+  // sakal
+  const B = o.beard, fullB = 'M20,96 C40,96 52,116 72,118 Q100,112 128,118 C148,116 160,96 180,96 L180,200 L20,200Z';
+  const must = `<path d="M84,114 Q92,108 100,113 Q108,108 116,114 Q108,120 100,116 Q92,120 84,114Z" fill="${hc}"/>`;
+  const fc = g => `<g clip-path="url(#fc${n})">${g}</g>`;
+  if (B === 'kirli') s += fc(`<path d="M20,98 C40,98 50,120 72,122 Q100,128 128,122 C150,120 160,98 180,98 L180,200 L20,200Z" fill="${hc}" opacity=".3"/><ellipse cx="100" cy="112" rx="15" ry="4.5" fill="${hc}" opacity=".3"/>`);
+  if (B === 'kisa') s += fc(`<path d="${fullB}" fill="${hc}" opacity=".88"/>`);
+  if (B === 'tam' || B === 'uzun') s += fc(`<path d="${fullB}" fill="${hc}"/>`) + `<ellipse cx="100" cy="${ch - 6}" rx="${Math.min(36, fw - 12)}" ry="13" fill="${hc}"/>`;
+  if (B === 'uzun') s += `<path d="M${100 - fw + 16},${ch - 18} C${100 - fw + 18},${ch + 24} 90,${ch + 36} 100,${ch + 40} C110,${ch + 36} ${100 + fw - 18},${ch + 24} ${100 + fw - 16},${ch - 18}Z" fill="${hc}"/><path d="M92,${ch + 8} Q96,${ch + 22} 100,${ch + 30} M108,${ch + 8} Q104,${ch + 22} 100,${ch + 30}" fill="none" stroke="${hs}" stroke-width="2" stroke-linecap="round"/>`;
+  if (B === 'keci') s += `<path d="M86,124 Q100,130 114,124 C118,136 112,${ch + 3} 100,${ch + 5} C88,${ch + 3} 82,136 86,124Z" fill="${hc}"/>`;
+  if (B === 'cene') s += `<g clip-path="url(#fc${n})"><g clip-path="url(#lw${n})"><path d="${FP}" fill="none" stroke="${hc}" stroke-width="15"/></g></g><path d="M92,${ch - 4} Q100,${ch - 8} 108,${ch - 4}" stroke="${hc}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+  if (B === 'favori') s += fc(`<rect x="${100 - fw - 4}" y="62" width="16" height="50" rx="5" fill="${hc}"/><rect x="${100 + fw - 12}" y="62" width="16" height="50" rx="5" fill="${hc}"/>`);
+  // gözler
+  const sh = { yuv: [7.5, 9], iri: [9, 10.5], badem: [8.5, 6.6], mahmur: [7.8, 8.4], ince: [8.4, 4.8] }[o.eyeS] || [7.5, 9];
+  const ic = AVB.eyeC[o.eyeC] || I;
   for (const sd of [-1, 1]) {
-    const x = 100 + sd * 20, y = 92;
-    if ((o.expr === 'kirp' && sd > 0) || o.expr === 'mutlu') s += `<path d="M${x - 8},${y + 2} Q${x},${y - 8} ${x + 8},${y + 2}" fill="none" stroke="${I}" stroke-width="4.5" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="9" fill="${I}"/><circle cx="${x - 2.5}" cy="${y - 3.5}" r="2.8" fill="#fff"/>`;
+    const x = 100 + sd * 20, y = 92, [rx, ry] = sh;
+    if ((o.expr === 'kirp' && sd > 0) || o.expr === 'mutlu') {
+      s += `<path d="M${x - 8},${y + 2} Q${x},${y - 8} ${x + 8},${y + 2}" fill="none" stroke="${I}" stroke-width="4.5" stroke-linecap="round"/>`;
+      if (o.lash === '1') s += `<path d="M${x + sd * 8},${y + 1} l${sd * 4},-3" stroke="${I}" stroke-width="2.6" stroke-linecap="round"/>`;
+      continue;
+    }
+    const rot = (o.eyeS === 'ince' || o.eyeS === 'badem') ? ` transform="rotate(${-sd * 8} ${x} ${y})"` : '';
+    let e = `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${ic}"/>`;
+    if (ic !== I) e += `<ellipse cx="${x}" cy="${y + .5}" rx="${(rx * .5).toFixed(1)}" ry="${(ry * .55).toFixed(1)}" fill="#1B1B22"/>`;
+    e += `<circle cx="${(x - rx * .33).toFixed(1)}" cy="${(y - ry * .38).toFixed(1)}" r="${Math.min(2.8, ry * .36).toFixed(1)}" fill="#fff"/>`;
+    if (o.eyeS === 'iri') e += `<circle cx="${(x + rx * .35).toFixed(1)}" cy="${(y + ry * .35).toFixed(1)}" r="1.4" fill="#fff"/>`;
+    if (o.eyeS === 'mahmur') e += `<path d="M${x - rx - 2},${y - ry - 3} L${x + rx + 2},${y - ry - 3} L${x + rx + 2},${y - 1} Q${x},${y - ry * .7} ${x - rx - 2},${y - 1}Z" fill="${sk[0]}"/><path d="M${x - rx - 1},${y - 1} Q${x},${y - ry * .7} ${x + rx + 1},${y - 1}" fill="none" stroke="${I}" stroke-width="2.4" stroke-linecap="round"/>`;
+    s += `<g${rot}>${e}</g>`;
+    if (o.lash === '1') s += `<path d="M${x + sd * (rx - 1)},${(y - ry * .5).toFixed(1)} l${sd * 5},-3.5 M${x + sd * (rx - 4)},${(y - ry * .85).toFixed(1)} l${sd * 3.5},-4.5" stroke="${I}" stroke-width="2.4" stroke-linecap="round"/>`;
   }
-  const bc = H === 'basortusu' || H === 'kel' ? avbShade(sk[1]) : hc;
-  s += `<path d="M70,76 Q80,71 89,76" fill="none" stroke="${bc}" stroke-width="4.5" stroke-linecap="round"/><path d="M111,76 Q120,71 130,76" fill="none" stroke="${bc}" stroke-width="4.5" stroke-linecap="round"/>`;
-  s += `<ellipse cx="72" cy="110" rx="8" ry="5" fill="#FF7A8A" opacity=".35"/><ellipse cx="128" cy="110" rx="8" ry="5" fill="#FF7A8A" opacity=".35"/><path d="M97,104 Q100,108 103,104" fill="none" stroke="${sk[1]}" stroke-width="3.5" stroke-linecap="round"/>`;
+  // kaşlar
+  const BR = { normal: ['M70,76 Q80,71 89,76', 4.5], kalin: ['M69,77 Q80,69 90,76', 7.5], ince: ['M70,75 Q80,69 89,75', 2.6], duz: ['M70,76 L89,75', 5], yay: ['M69,79 Q77,66 90,75', 4.5], catik: ['M70,72 Q81,72 90,78', 5.5] }[o.brow] || ['M70,76 Q80,71 89,76', 4.5];
+  const bp = `<path d="${BR[0]}" fill="none" stroke="${hc}" stroke-width="${BR[1]}" stroke-linecap="round"/>`;
+  s += bp + `<g transform="matrix(-1,0,0,1,200,0)">${bp}</g>`;
+  // yanaklar, burun
+  s += `<ellipse cx="72" cy="110" rx="8" ry="5" fill="#FF7A8A" opacity=".35"/><ellipse cx="128" cy="110" rx="8" ry="5" fill="#FF7A8A" opacity=".35"/>`;
+  if (o.nose === 'yuv') s += `<ellipse cx="100" cy="104" rx="6.5" ry="5" fill="${sk[1]}" opacity=".6"/>`;
+  else if (o.nose === 'uzun') s += `<path d="M101,88 Q105,100 99,107 Q102,109 105,106" fill="none" stroke="${sk[1]}" stroke-width="3" stroke-linecap="round"/>`;
+  else if (o.nose === 'genis') s += `<path d="M91,103 Q94,109 100,107 Q106,109 109,103" fill="none" stroke="${sk[1]}" stroke-width="3.2" stroke-linecap="round"/>`;
+  else s += `<path d="M97,104 Q100,108 103,104" fill="none" stroke="${sk[1]}" stroke-width="3.5" stroke-linecap="round"/>`;
+  // ağız
+  if (['kisa', 'tam', 'uzun', 'keci'].includes(B)) s += `<ellipse cx="100" cy="122" rx="${o.mouth === 'sirit' ? 15 : 13}" ry="${o.mouth === 'sirit' ? 10 : 7.5}" fill="${sk[1]}"/>`;
   if (o.mouth === 'sirit') s += `<path d="M88,116 Q100,134 112,116Z" fill="#7A2A36"/><path d="M89,116 L111,116 L109,120 L91,120Z" fill="#fff"/>`;
   else if (o.mouth === 'yan') s += `<path d="M90,120 Q102,126 112,116" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`;
   else if (o.mouth === 'o') s += `<ellipse cx="100" cy="121" rx="5" ry="6" fill="#7A2A36"/>`;
   else s += `<path d="M89,117 Q100,128 111,117" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`;
-  const F = {
-    kisa: `<path d="M50,92 C46,52 70,36 100,36 C132,36 154,52 150,92 C144,74 128,64 112,64 C104,70 84,72 70,68 C60,72 54,80 50,92Z" fill="${hc}"/>`,
-    yan: `<path d="M50,96 C44,50 76,34 104,36 C136,38 156,58 150,96 C146,76 138,66 126,60 C110,74 82,74 60,68 C54,76 52,84 50,96Z" fill="${hc}"/>`,
-    kivircik: [[58, 62], [72, 48], [90, 40], [110, 40], [128, 48], [142, 62], [148, 80], [52, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="${hc}"/>`).join(''),
-    afro: [[62, 58], [82, 46], [104, 44], [124, 48], [140, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="16" fill="${hc}"/>`).join(''),
-    uzun: `<path d="M50,100 C44,50 72,36 100,36 C128,36 156,50 150,100 C146,74 132,62 100,62 C86,70 66,78 50,100Z" fill="${hc}"/>`,
-    dalgali: `<path d="M50,100 C44,48 74,36 100,36 C130,36 156,52 150,100 C142,84 136,70 120,64 C108,74 90,74 80,66 C66,72 56,84 50,100Z" fill="${hc}"/>`,
-    atkuyrugu: `<path d="M50,94 C46,50 72,36 100,36 C130,36 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z" fill="${hc}"/><circle cx="142" cy="72" r="6" fill="#FF6E5E"/>`,
-    topuz: `<circle cx="100" cy="30" r="20" fill="${hc}"/><path d="M50,94 C46,50 72,38 100,38 C130,38 154,52 150,94 C140,70 120,60 100,60 C80,60 60,70 50,94Z" fill="${hc}"/>`,
-    orgu: `<path d="M50,100 C44,52 72,36 100,36 C128,36 156,52 150,100 C142,72 126,62 100,60 C74,62 58,72 50,100Z" fill="${hc}"/><path d="M100,38 L100,60" stroke="${avbShade(hc)}" stroke-width="3"/>`,
-    diken: `<path d="M52,90 L48,56 L66,64 L66,36 L84,52 L94,28 L106,50 L122,30 L126,56 L146,44 L144,70 L154,80 C140,70 120,64 100,64 C80,64 62,72 52,90Z" fill="${hc}"/>`,
-    kakul: `<path d="M48,98 C44,48 72,34 100,34 C128,34 156,48 152,98 L148,82 C130,80 70,80 52,82Z" fill="${hc}"/>`,
-    kel: `<ellipse cx="80" cy="58" rx="12" ry="6" fill="#fff" opacity=".35" transform="rotate(-20 80 58)"/>`,
-    basortusu: `<path fill-rule="evenodd" d="M38,104 C32,14 168,14 162,104 C164,132 154,150 136,160 Q100,174 64,160 C46,150 36,132 38,104Z M100,56 C128,56 145,76 145,100 C145,124 127,141 100,141 C73,141 55,124 55,100 C55,76 72,56 100,56Z" fill="${sc}"/><path d="M58,128 C70,148 84,156 100,157 C116,156 130,148 142,128 M76,156 Q100,166 124,156" fill="none" stroke="${avbShade(sc0)}" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M55,100 C55,76 72,56 100,56 C128,56 145,76 145,100" fill="none" stroke="${avbShade(sc0)}" stroke-width="2.5" opacity=".35"/>`
-  };
-  s += F[H] || '';
+  if (o.mark === 'gamze') s += `<path d="M84,117 q-2.5,3 0,6.5 M116,117 q2.5,3 0,6.5" fill="none" stroke="${sk[1]}" stroke-width="2.6" stroke-linecap="round"/>`;
+  // bıyık
+  if (['kisa', 'tam', 'uzun', 'keci', 'biyik'].includes(B)) s += must;
+  if (B === 'pala') s += `<path d="M100,112 C92,106 80,108 74,115 C70,120 64,119 62,115 C64,124 74,126 82,120 C88,116 94,116 100,116 C106,116 112,116 118,120 C126,126 136,124 138,115 C136,119 130,120 126,115 C120,108 108,106 100,112Z" fill="${hc}"/>`;
+  if (B === 'ince') s += `<path d="M86,113 Q100,108 114,113" fill="none" stroke="${hc}" stroke-width="2.6" stroke-linecap="round"/>`;
+  // ön saç / başörtüsü
+  if (scarfOn) s += `<path fill-rule="evenodd" d="M36,104 C30,12 170,12 164,104 C166,132 156,150 136,160 Q100,174 64,160 C44,150 34,132 36,104Z ${FP}" fill="${sf}"/><path d="M44,108 C36,8 164,8 156,108 C150,80 136,62 100,58 C64,62 50,80 44,108Z" fill="${sf}"/><path d="M58,128 C70,148 84,156 100,157 C116,156 130,148 142,128 M76,156 Q100,166 124,156" fill="none" stroke="${avbShade(sc0)}" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M50,96 C54,74 72,58 100,58 C128,58 146,74 150,96" fill="none" stroke="${avbShade(sc0)}" stroke-width="2.5" opacity=".35"/>`;
+  else if (HL.f) s += sc(HL.f);
+  // gözlük
   if (o.glasses === 'yuvarlak') s += `<g fill="none" stroke="${I}" stroke-width="3.5"><circle cx="80" cy="92" r="15"/><circle cx="120" cy="92" r="15"/><path d="M95,90 Q100,86 105,90"/></g>`;
   if (o.glasses === 'kare') s += `<g fill="none" stroke="${I}" stroke-width="4"><rect x="64" y="80" width="32" height="24" rx="7"/><rect x="104" y="80" width="32" height="24" rx="7"/><path d="M96,88 L104,88"/></g>`;
   if (o.glasses === 'gunes') s += `<rect x="62" y="80" width="34" height="24" rx="9" fill="#1B1B24"/><rect x="104" y="80" width="34" height="24" rx="9" fill="#1B1B24"/><path d="M96,88 L104,88" stroke="#1B1B24" stroke-width="4"/><path d="M68,86 l10,0 M110,86 l10,0" stroke="#7FB8FF" stroke-width="3" stroke-linecap="round"/>`;
   if (o.glasses === 'kalp') s += [80, 120].map(x => `<rect x="${x - 17}" y="78" width="34" height="29" rx="12" fill="#fff" fill-opacity=".25" stroke="#AFC2DE" stroke-width="5"/><rect x="${x - 17}" y="78" width="34" height="29" rx="12" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M${x - 11},84 Q${x - 7},81 ${x - 2},82" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('') + `<path d="M97,88 Q100,84 103,88" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if (o.hat === 'kep') s += `<path d="M48,74 C48,32 152,32 152,74Z" fill="${hatc}"/><path d="M120,70 C150,68 176,72 184,80 C160,82 136,80 118,78Z" fill="${avbShade(hatc)}"/><circle cx="100" cy="36" r="5" fill="${avbShade(hatc)}"/>`;
-  if (o.hat === 'bere') s += `<path d="M48,78 C48,22 152,22 152,78Z" fill="${hatc}"/><rect x="44" y="66" width="112" height="18" rx="9" fill="${avbShade(hatc)}"/><circle cx="100" cy="24" r="11" fill="#fff"/>`;
-  if (o.hat === 'kulaklik') s += `<path d="M50,96 C44,28 156,28 150,96" fill="none" stroke="${I}" stroke-width="8" stroke-linecap="round"/><rect x="38" y="84" width="20" height="34" rx="9" fill="${hatc}"/><rect x="142" y="84" width="20" height="34" rx="9" fill="${hatc}"/>`;
+  // şapka
+  let ht = '';
+  if (o.hat === 'kep') ht = `<path d="M48,74 C48,32 152,32 152,74Z" fill="${hatc}"/><path d="M120,70 C150,68 176,72 184,80 C160,82 136,80 118,78Z" fill="${avbShade(hatc)}"/><circle cx="100" cy="36" r="5" fill="${avbShade(hatc)}"/>`;
+  if (o.hat === 'bere') ht = `<path d="M48,78 C48,22 152,22 152,78Z" fill="${hatc}"/><rect x="44" y="66" width="112" height="18" rx="9" fill="${avbShade(hatc)}"/><circle cx="100" cy="24" r="11" fill="#fff"/>`;
+  if (o.hat === 'kulaklik') ht = `<path d="M50,96 C44,28 156,28 150,96" fill="none" stroke="${I}" stroke-width="8" stroke-linecap="round"/><rect x="38" y="84" width="20" height="34" rx="9" fill="${hatc}"/><rect x="142" y="84" width="20" height="34" rx="9" fill="${hatc}"/>`;
+  if (ht) s += sc(ht);
   return `<svg viewBox="0 0 200 200" aria-hidden="true">${round ? `<defs><clipPath id="avc${n}"><circle cx="100" cy="100" r="100"/></clipPath></defs><g clip-path="url(#avc${n})">${s}</g>` : s}</svg>`;
 }
 function avatarBuilder() {
   let o = String(S.me.avatar || '').startsWith('c1:') ? avbParse(S.me.avatar) : Object.assign({}, AVB.def, { bg: ['mavi', 'pembe', 'yesil', 'mor', 'turuncu'][Math.floor(Math.random() * 5)] });
   let tab = 'ten';
-  const TABS = [['ten', 'Ten'], ['sac', 'Saç'], ['yuz', 'Yüz'], ['gozluk', 'Gözlük'], ['kiyafet', 'Kıyafet'], ['aksesuar', 'Aksesuar'], ['arka', 'Arka plan']];
+  const TABS = [['ten', 'Ten ve yüz'], ['gozler', 'Gözler'], ['yuz', 'Kaş · burun · ağız'], ['sac', 'Saç'], ['sakal', 'Sakal'], ['gozluk', 'Gözlük'], ['kiyafet', 'Kıyafet'], ['aksesuar', 'Aksesuar'], ['arka', 'Arka plan']];
   const el = sheet('Avatarını oluştur', `<div class="avb-pv" id="avb-pv"></div><div class="avb-tabs" id="avb-tabs">${TABS.map(([k, t]) => `<button data-t="${k}">${t}</button>`).join('')}</div><div id="avb-body"></div>
     <div class="row" style="gap:10px;margin-top:14px"><button class="btn btn-ghost" id="avb-rnd" style="width:auto;padding:0 16px;white-space:nowrap;flex:none">🎲 Rastgele</button><button class="btn btn-pri" id="avb-save">Kaydet</button></div>`);
-  const thumb = (patch, on, lab) => `<button class="avb-op${on ? ' on' : ''}" data-p='${JSON.stringify(patch)}'><span>${avbSVG(Object.assign({}, o, patch), true)}</span>${lab ? `<small>${lab}</small>` : ''}</button>`;
+  const thumb = (patch, on, lab, zm) => `<button class="avb-op${on ? ' on' : ''}${zm ? ' zm ' + zm : ''}" data-p='${JSON.stringify(patch)}'><span>${avbSVG(Object.assign({}, o, patch), true)}</span>${lab ? `<small>${lab}</small>` : ''}</button>`;
   const dot = (patch, on, color, lab) => `<button class="avb-dot${on ? ' on' : ''}" data-p='${JSON.stringify(patch)}' style="background:${color}" aria-label="${lab}"></button>`;
   const sw = (key, pal) => `<div class="avb-dots">${Object.entries(pal).map(([k, v]) => dot({ [key]: k }, o[key] === k, Array.isArray(v) ? v[0] : v, k)).join('')}</div>`;
+  const grid = (key, list, zm) => `<div class="avb-grid">${list.map(([k, t]) => thumb({ [key]: k }, (o[key] || AVB.def[key]) === k, t, zm)).join('')}</div>`;
+  const lb = (t, first) => `<div class="lbl"${first ? '' : ' style="margin-top:14px"'}>${t}</div>`;
   const draw = () => {
     el.querySelector('#avb-pv').innerHTML = avbSVG(o, true);
     el.querySelectorAll('#avb-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
     let h = '';
-    if (tab === 'ten') h = `<div class="lbl">Ten rengi</div>${sw('skin', AVB.skin)}`;
-    if (tab === 'sac') h = `<div class="avb-grid">${AVB.hair.map(([k, t]) => thumb({ hair: k }, o.hair === k, t)).join('')}</div>` + (o.hair === 'basortusu' ? `<div class="lbl" style="margin-top:12px">Başörtüsü rengi</div>${sw('scarf', AVB.scarfCol)}<div class="lbl" style="margin-top:12px">Desen</div><div class="avb-grid">${AVB.scarfP.map(([k, t]) => thumb({ scarfP: k }, (o.scarfP || 'duz') === k, t)).join('')}</div>` : o.hair === 'kel' ? '' : `<div class="lbl" style="margin-top:12px">Saç rengi</div>${sw('hairC', AVB.hairC)}`);
-    if (tab === 'yuz') h = `<div class="lbl">Gözler</div><div class="avb-grid">${AVB.expr.map(([k, t]) => thumb({ expr: k }, o.expr === k, t)).join('')}</div><div class="lbl" style="margin-top:12px">Ağız</div><div class="avb-grid">${AVB.mouth.map(([k, t]) => thumb({ mouth: k }, o.mouth === k, t)).join('')}</div><div class="lbl" style="margin-top:12px">Sakal ve bıyık</div><div class="avb-grid">${AVB.beard.map(([k, t]) => thumb({ beard: k }, o.beard === k, t)).join('')}</div>`;
-    if (tab === 'gozluk') h = `<div class="avb-grid">${AVB.glasses.map(([k, t]) => thumb({ glasses: k }, o.glasses === k, t)).join('')}</div>`;
-    if (tab === 'kiyafet') h = `<div class="avb-grid">${AVB.cloth.map(([k, t]) => thumb({ cloth: k }, o.cloth === k, t)).join('')}</div><div class="lbl" style="margin-top:12px">Renk</div>${sw('clothC', AVB.col)}`;
-    if (tab === 'aksesuar') h = `<div class="avb-grid">${AVB.hat.map(([k, t]) => thumb({ hat: k }, o.hat === k, t)).join('')}${thumb({ ear: o.ear === '1' ? '0' : '1' }, o.ear === '1', 'Küpe')}</div>` + (o.hat !== 'yok' ? `<div class="lbl" style="margin-top:12px">Renk</div>${sw('hatC', AVB.col)}` : '');
-    if (tab === 'arka') h = `<div class="lbl">Arka plan</div>${sw('bg', AVB.bg)}`;
+    if (tab === 'ten') h = lb('Ten rengi', 1) + sw('skin', AVB.skin) + lb('Yüz şekli') + grid('face', AVB.face) + lb('Ben, çil, gamze') + grid('mark', AVB.mark, 'zf');
+    if (tab === 'gozler') h = lb('İfade', 1) + grid('expr', AVB.expr, 'ze') + lb('Göz şekli') + grid('eyeS', AVB.eyeS, 'ze') + lb('Göz rengi') + sw('eyeC', AVB.eyeC) + lb('Kirpik') + `<div class="avb-grid">${thumb({ lash: '0' }, o.lash !== '1', 'Belirgin değil', 'ze')}${thumb({ lash: '1' }, o.lash === '1', 'Belirgin', 'ze')}</div>`;
+    if (tab === 'yuz') h = lb('Kaşlar', 1) + grid('brow', AVB.brow, 'ze') + lb('Burun') + grid('nose', AVB.nose, 'zf') + lb('Ağız') + grid('mouth', AVB.mouth, 'zf');
+    if (tab === 'sac') h = grid('hair', AVB.hair) + (o.hair === 'basortusu' ? lb('Başörtüsü rengi') + sw('scarf', AVB.scarfCol) + lb('Desen') + grid('scarfP', AVB.scarfP) : lb(o.hair === 'kel' ? 'Kaş ve sakal rengi' : 'Saç rengi') + sw('hairC', AVB.hairC));
+    if (tab === 'sakal') h = grid('beard', AVB.beard, 'zf') + lb('Renk (saçla aynı)') + sw('hairC', AVB.hairC);
+    if (tab === 'gozluk') h = grid('glasses', AVB.glasses);
+    if (tab === 'kiyafet') h = grid('cloth', AVB.cloth) + lb('Renk') + sw('clothC', AVB.col);
+    if (tab === 'aksesuar') h = `<div class="avb-grid">${AVB.hat.map(([k, t]) => thumb({ hat: k }, o.hat === k, t)).join('')}${thumb({ ear: o.ear === '1' ? '0' : '1' }, o.ear === '1', 'Küpe')}</div>` + (o.hat !== 'yok' ? lb('Renk') + sw('hatC', AVB.col) : '');
+    if (tab === 'arka') h = lb('Arka plan', 1) + sw('bg', AVB.bg);
     el.querySelector('#avb-body').innerHTML = h;
   };
-  el.querySelector('#avb-tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; draw(); };
+  el.querySelector('#avb-tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; draw(); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); };
   el.querySelector('#avb-body').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; Object.assign(o, JSON.parse(b.dataset.p)); draw(); };
   el.querySelector('#avb-rnd').onclick = () => {
-    const pick = a => a[Math.floor(Math.random() * a.length)], keys = x => Object.keys(x);
-    o = { skin: pick(keys(AVB.skin)), hair: pick(AVB.hair)[0], hairC: pick(keys(AVB.hairC).slice(0, 6)), expr: pick(AVB.expr)[0], mouth: pick(AVB.mouth)[0], glasses: Math.random() < .6 ? 'yok' : pick(AVB.glasses)[0], beard: Math.random() < .75 ? 'yok' : pick(AVB.beard)[0], cloth: pick(AVB.cloth)[0], clothC: pick(keys(AVB.col)), hat: Math.random() < .6 ? 'yok' : pick(AVB.hat)[0], hatC: pick(keys(AVB.col)), bg: pick(keys(AVB.bg)), ear: Math.random() < .3 ? '1' : '0', scarf: pick(keys(AVB.scarfCol)), scarfP: pick(AVB.scarfP)[0] };
+    const pick = a => a[Math.floor(Math.random() * a.length)], keys = x => Object.keys(x), r = p => Math.random() < p;
+    o = { skin: pick(keys(AVB.skin)), hair: pick(AVB.hair)[0], hairC: pick(keys(AVB.hairC).slice(0, 9)), expr: r(.7) ? 'acik' : pick(AVB.expr)[0], mouth: pick(AVB.mouth)[0], glasses: r(.6) ? 'yok' : pick(AVB.glasses)[0], beard: r(.7) ? 'yok' : pick(AVB.beard)[0], cloth: pick(AVB.cloth)[0], clothC: pick(keys(AVB.col)), hat: r(.7) ? 'yok' : pick(AVB.hat)[0], hatC: pick(keys(AVB.col)), bg: pick(keys(AVB.bg)), ear: r(.3) ? '1' : '0', scarf: pick(keys(AVB.scarfCol)), scarfP: pick(AVB.scarfP)[0], face: pick(AVB.face)[0], eyeS: pick(AVB.eyeS)[0], eyeC: r(.5) ? pick(['siyah', 'kahve']) : pick(keys(AVB.eyeC)), lash: r(.4) ? '1' : '0', brow: pick(AVB.brow)[0], nose: pick(AVB.nose)[0], mark: r(.65) ? 'yok' : pick(AVB.mark)[0] };
     draw();
   };
   el.querySelector('#avb-save').onclick = async () => {
