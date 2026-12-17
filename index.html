@@ -9,11 +9,15 @@
 <link rel="manifest" href="manifest.webmanifest?v=3" />
 <link rel="apple-touch-icon" href="sebat-apple-touch-icon.png?v=3" />
 <link rel="icon" type="image/png" href="sebat-icon-192.png?v=3" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<meta name="robots" content="noindex, nofollow" />
 <style>
+/* Yazı tipi sitenin kendi içinden yüklenir (Google Fonts kullanılmaz). Poppins, SIL Open Font License. */
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(poppins-regular.woff) format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(poppins-medium.woff) format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(poppins-semibold.woff) format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(poppins-bold.woff) format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:800;font-display:swap;src:url(poppins-extrabold.woff) format('woff')}
+
 :root{
   --bg:#F3F7FF; --card:#FFFFFF; --ink:#14204A; --mut:#6B7A99; --faint:#9AA7C2;
   --pri:#3D7FF0; --pri2:#5B9BFF; --pri-d:#2F67D8; --soft:#E6F0FF; --line:#E8EEF9;
@@ -3659,7 +3663,15 @@ async function enter() {
   setInterval(beat, 20000);
   setInterval(() => { if (!document.hidden && !D) refresh(); }, 90000);
 }
+/* Supabase kütüphanesi önce sitenin kendi içinden (supabase.js) yüklenir; dosya yoksa jsDelivr yedeğine düşer. */
+function loadScript(src) { return new Promise(res => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => res(true); sc.onerror = () => { sc.remove(); res(false); }; document.head.appendChild(sc); }); }
+async function ensureSB() {
+  if (window.supabase) return;
+  if (await loadScript('supabase.js?v=2.45.4') && window.supabase) return;
+  await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
+}
 async function boot() {
+  await ensureSB();
   try { const q = new URLSearchParams(location.search), oc = (q.get('oda') || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); if (oc) { ls.set('ubaden_invite', oc); q.delete('oda'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } } catch (_) {}
   if (!window.supabase) { $('boot').innerHTML = '<div style="padding:24px;text-align:center">Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.</div>'; return; }
   S.c = window.supabase.createClient(SB_URL, SB_KEY);
