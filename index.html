@@ -126,6 +126,7 @@ body.guest #room-join,body.guest #room-new{display:none}
 .guest-or{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--mut);font-size:12.5px}
 .guest-or::before,.guest-or::after{content:'';flex:1;height:1px;background:var(--line)}
 .pf-big{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
+button.code{border:0;font-family:inherit;cursor:pointer}.code svg{width:13px;height:13px;flex:none}
 .code{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--pri-d);border-radius:10px;padding:4px 10px;font-weight:700;font-size:12.5px;letter-spacing:.04em}
 .mem{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;margin-top:8px;box-shadow:var(--sh);width:100%;text-align:left}
 .mem.me{outline:2px solid var(--pri)}
@@ -2166,7 +2167,7 @@ function renderRooms() {
     ${R.rooms.length > 1 ? `<div class="rtabs">${R.rooms.map(r => `<button data-room="${r.id}" class="${r.id === room.id ? 'on' : ''}">${roomBadge(r, 22)}${esc(r.name)}</button>`).join('')}</div>` : ''}
     <div class="card">
       <div class="rhead">${isOwner ? `<button data-act="style" aria-label="Oda görünümünü değiştir" style="flex:none">${roomBadge(room, 48)}</button>` : roomBadge(room, 48)}<div style="flex:1;min-width:0"><div class="h2" style="font-size:19px;overflow-wrap:anywhere">${esc(room.name)}</div>
-        <div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap"><span class="code">${esc(room.code)}</span><button class="link small" data-act="share">Davet et</button>${isOwner ? '<button class="link small" data-act="rename">Adı değiştir</button>' : ''}</div></div>
+        <div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap"><button class="code" data-act="copy" aria-label="Kodu kopyala">${esc(room.code)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="link small" data-act="share">Davet et</button>${isOwner ? '<button class="link small" data-act="rename">Adı değiştir</button>' : ''}</div></div>
         <button class="chip" data-act="more" aria-label="Oda seçenekleri" style="box-shadow:none;background:var(--soft)">⋯</button></div>
       <div class="seg" style="margin-top:12px"><button data-tab="week" class="${R.tab === 'week' ? 'on' : ''}">Bu hafta</button><button data-tab="today" class="${R.tab === 'today' ? 'on' : ''}">Bugün</button></div>
     </div>
@@ -2186,6 +2187,7 @@ $('room-body').addEventListener('click', e => {
   else if (t.dataset.act === 'new') newRoom();
   else if (t.dataset.act === 'join') joinRoom();
   else if (t.dataset.act === 'share') shareRoom();
+  else if (t.dataset.act === 'copy') { const rm = curRoom(); if (rm) copyText(rm.code, 'Kod kopyalandı: ' + rm.code); }
   else if (t.dataset.act === 'rename') renameRoom();
   else if (t.dataset.act === 'more') roomMenu();
 });
@@ -2205,8 +2207,16 @@ function newRoom() {
     toast('Oda kuruldu! Kodu arkadaşlarına gönder: ' + r.data, 'ok');
   };
 }
-function joinRoom() {
-  const el = sheet('Kodla katıl', `<label class="lbl" for="jr-code">Davet kodu</label><input class="inp" id="jr-code" maxlength="12" autocapitalize="characters" placeholder="UBA-XXXXX" style="text-transform:uppercase;letter-spacing:.06em" />
+async function copyText(t, msg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (_) {}
+  if (!ok) { try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-100px;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (_) {} }
+  if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+  toast(ok ? msg : 'Kopyalanamadı. Kod: ' + t, ok ? 'ok' : '');
+  return ok;
+}
+function joinRoom(pre) {
+  const el = sheet('Kodla katıl', `<label class="lbl" for="jr-code">Davet kodu</label><input class="inp" id="jr-code" maxlength="12" autocapitalize="characters" placeholder="UBA-XXXXX" style="text-transform:uppercase;letter-spacing:.06em" value="${esc(pre || '')}" />
     <button class="btn btn-pri" id="jr-go" style="margin-top:14px">Odaya katıl</button>`);
   el.querySelector('#jr-go').onclick = async () => {
     const code = $('jr-code').value.trim().toUpperCase();
@@ -2220,10 +2230,10 @@ function joinRoom() {
 async function shareRoom() {
   const room = curRoom(); if (!room) return;
   const url = location.origin + location.pathname;
-  const text = `Ubaden'de "${room.name}" odama katıl! Uygulamada Oda → Kodla katıl'a dokun ve şu kodu yaz: ${room.code}
-${url}`;
+  const text = `Ubaden'de "${room.name}" odama gel 🐢 Bağlantıya dokun, kod kendiliğinden yazılsın:
+${url}?oda=${encodeURIComponent(room.code)}`;
   try { if (navigator.share) { await navigator.share({ title: 'Ubaden odası', text }); return; } } catch (_) { return; }
-  try { await navigator.clipboard.writeText(text); toast('Davet metni kopyalandı.', 'ok'); } catch (_) { toast('Kod: ' + room.code); }
+  copyText(text, 'Davet bağlantısı kopyalandı.');
 }
 function renameRoom() {
   const room = curRoom(); if (!room) return;
@@ -2274,7 +2284,8 @@ function roomStyle() {
 }
 function roomMenu() {
   const room = curRoom(); if (!room) return;
-  const el = sheet(room.name, `<button class="btn btn-ghost" id="rm-share">Davet et</button>${room.owner_id === S.uid ? '<button class="btn btn-ghost" id="rm-rename" style="margin-top:10px">Adı değiştir</button><button class="btn btn-ghost" id="rm-style" style="margin-top:10px">Simge ve renk</button>' : ''}<button class="btn btn-bad" id="rm-leave" style="margin-top:10px">Odadan çık</button>`);
+  const el = sheet(room.name, `<button class="btn btn-ghost" id="rm-copy">Kodu kopyala · ${esc(room.code)}</button><button class="btn btn-ghost" id="rm-share" style="margin-top:10px">Davet bağlantısı gönder</button>${room.owner_id === S.uid ? '<button class="btn btn-ghost" id="rm-rename" style="margin-top:10px">Adı değiştir</button><button class="btn btn-ghost" id="rm-style" style="margin-top:10px">Simge ve renk</button>' : ''}<button class="btn btn-bad" id="rm-leave" style="margin-top:10px">Odadan çık</button>`);
+  el.querySelector('#rm-copy').onclick = () => { closeSheet(); copyText(room.code, 'Kod kopyalandı: ' + room.code); };
   el.querySelector('#rm-share').onclick = () => { closeSheet(); shareRoom(); };
   const rn = el.querySelector('#rm-rename'); if (rn) rn.onclick = () => { closeSheet(); renameRoom(); };
   const rs = el.querySelector('#rm-style'); if (rs) rs.onclick = () => { closeSheet(); roomStyle(); };
@@ -3642,11 +3653,14 @@ async function enter() {
   if (!D) offerCarry();
   setTimeout(weeklyReport, 1500);
   if (isGuest() || ls.get('ubaden_needpw_' + S.uid)) setTimeout(checkGuestUpgrade, 800);
+  const inv = ls.get('ubaden_invite');
+  if (inv && !D) { ls.del('ubaden_invite'); setTimeout(() => { go('room'); if (isGuest()) { toast('Odaya katılmak için önce hesabını kaydet. Sonra davet bağlantısına tekrar dokun.'); saveAccount(); } else joinRoom(inv); }, isGuest() ? 1200 : 600); }
   beat();
   setInterval(beat, 20000);
   setInterval(() => { if (!document.hidden && !D) refresh(); }, 90000);
 }
 async function boot() {
+  try { const q = new URLSearchParams(location.search), oc = (q.get('oda') || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12); if (oc) { ls.set('ubaden_invite', oc); q.delete('oda'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } } catch (_) {}
   if (!window.supabase) { $('boot').innerHTML = '<div style="padding:24px;text-align:center">Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.</div>'; return; }
   S.c = window.supabase.createClient(SB_URL, SB_KEY);
   const recovery = /type=recovery/.test(location.hash || '');
